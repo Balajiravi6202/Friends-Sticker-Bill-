@@ -1,0 +1,11 @@
+{
+  "framework": null,
+  "buildCommand": "npx esbuild App.jsx --bundle --minify --outfile=public/app.js && cp index.html public/ && echo '{\"ready\":false}' > public/status.json",
+  "outputDirectory": "public",
+  "rewrites": [
+    {
+      "source": "/api/status",
+      "destination": "/status.json"
+    }
+  ]
+}
