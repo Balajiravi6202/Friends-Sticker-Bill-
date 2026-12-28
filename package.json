@@ -1,0 +1,16 @@
+{
+  "name": "friends-billing",
+  "private": true,
+  "scripts": {
+    "build": "node build.mjs",
+    "dev": "node dev.mjs"
+  },
+  "dependencies": {
+    "esbuild": "^0.25.0",
+    "jspdf": "^4.2.0",
+    "lucide-react": "0.468.0",
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0"
+  },
+  "type": "module"
+}
