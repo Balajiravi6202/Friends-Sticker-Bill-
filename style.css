@@ -491,3 +491,33 @@ center {
     display: none !important;
   }
 }
+.sendImg {
+  background: #087757;
+  color: white;
+  border-color: #087757;
+}
+.sendImg:disabled {
+  opacity: 0.55;
+}
+.billPreview {
+  display: block;
+  width: 100%;
+  max-width: 528px;
+  margin: 22px auto 8px;
+  border-radius: 14px;
+  box-shadow: 0 2px 18px #12243817;
+  border: 1px solid #dce3e8;
+}
+.wa {
+  margin-bottom: 36px;
+}
+@media screen {
+  .printBill {
+    display: none;
+  }
+}
+@media (max-width: 520px) {
+  .wa .actions button {
+    flex: 1;
+  }
+}

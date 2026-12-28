@@ -1,9 +1,4 @@
-import { pdf, phone, billText, share } from "./wa.js";
-const chat = (d) =>
-  "https://wa.me/" +
-  phone(d.phone) +
-  "?text=" +
-  encodeURIComponent(billText(d));
+import BillImage from "./BillImage.jsx";
 import React, { useState as state } from "react";
 import { createRoot } from "react-dom/client";
 import {
@@ -95,32 +90,6 @@ function write(k, v) {
   }
 }
 function App() {
-  const [ready, connected] = state(false),
-    [notice, status] = state({});
-  React.useEffect(() => {
-    fetch("/api/status")
-      .then((r) => r.json())
-      .then((r) => connected(!!r.ready))
-      .catch(() => {});
-  }, []);
-  async function send(d) {
-    const info = (m) => status((v) => ({ ...v, [d.num]: m }));
-    info("Sending PDF…");
-    try {
-      const res = await fetch(
-        "/api/invoice?bill=" + d.num + "&to=" + phone(d.phone),
-        {
-          method: "POST",
-          headers: { "X-Invoice": "1", "Content-Type": "application/pdf" },
-          body: pdf(d),
-        },
-      );
-      if (!(await res.json()).accepted) throw Error();
-      info("WhatsApp accepted the PDF. Delivery is not confirmed.");
-    } catch {
-      info("Send unconfirmed. Check WhatsApp before sharing again.");
-    }
-  }
   const [page, go] = state(0),
     [shop, setShop] = state(() =>
       read("shop", {
@@ -169,8 +138,6 @@ function App() {
       return alert("Check the discount and amount received.");
     if (JSON.stringify(read("bills", [])) !== JSON.stringify(all))
       return alert("Bills changed in another tab. Refresh before saving.");
-    if (b.consent && !phone(b.phone))
-      return alert("Enter a valid Indian WhatsApp number.");
     let doc = { ...b, shop, num, sub, taxAmt, total, due },
       next = [doc, ...all];
     if (write("bills", next)) {
@@ -178,11 +145,6 @@ function App() {
       show(doc);
       edit(blank());
       window.scrollTo(0, 0);
-      if (doc.consent) {
-        if (ready) send(doc);
-        else if (!window.open(chat(doc), "_blank"))
-          status({ [doc.num]: "Tap WhatsApp below to open the bill." });
-      }
     }
   }
   function nav(i) {
@@ -288,29 +250,8 @@ function App() {
                 Print / PDF
               </button>
             </div>
-            <section className="wa">
-              <strong>
-                WhatsApp ·{" "}
-                {phone(view.phone)
-                  ? "+" + phone(view.phone)
-                  : "No valid Indian number"}
-              </strong>
-              {notice[view.num] && <p role="status">{notice[view.num]}</p>}
-              <div className="actions">
-                {phone(view.phone) && (
-                  <a href={chat(view)} target="_blank" rel="noreferrer">
-                    WhatsApp text
-                  </a>
-                )}
-                <button onClick={() => share(view)}>Share / save PDF</button>
-              </div>
-              <small>
-                Text opens the customer chat. Tap Send there. For PDF, select
-                WhatsApp and confirm the recipient or attach the downloaded
-                file.
-              </small>
-            </section>
-            <article>
+            <BillImage key={view.num} bill={view} money={money} line={line} />
+            <article className="printBill">
               <h1>{view.shop.name}</h1>
               {view.shop.address} {view.shop.phone}
               <hr />
@@ -370,13 +311,10 @@ function App() {
           >
             <h1>Shop settings</h1>
             <article>
-              <strong>
-                WhatsApp {ready ? "· API configured" : "· Manual sending"}
-              </strong>
+              <strong>WhatsApp · Image sharing</strong>
               <small>
-                {ready
-                  ? "Tick customer consent on a bill to send the PDF on save."
-                  : "Auto-send requires Meta Cloud API and an approved document template. Your WhatsApp Business app can send drafts manually."}
+                Save a bill, tap Share to WhatsApp and choose the recipient. The
+                image is created on this device.
               </small>
               <hr />
               {Object.keys(shop).map((k) => (
@@ -464,24 +402,6 @@ function App() {
                     {field("Customer name", "name", "Walk-in customer")}
                     {field("Phone number", "phone", "Mobile number", "tel")}
                   </div>
-                  <label className="opt">
-                    <input
-                      type="checkbox"
-                      checked={!!b.consent}
-                      onChange={(e) => change({ consent: e.target.checked })}
-                    />
-                    <span>
-                      Customer agreed to receive this bill on WhatsApp
-                      <small>
-                        {ready
-                          ? "Save to send the PDF automatically"
-                          : "Save to open a WhatsApp draft. Tap Send in WhatsApp."}{" "}
-                        {phone(b.phone)
-                          ? "+" + phone(b.phone)
-                          : "Enter a 10-digit Indian mobile number."}
-                      </small>
-                    </span>
-                  </label>
                 </section>
                 <section>
                   <h2>
@@ -656,11 +576,7 @@ function App() {
                   </p>
                   <button className="primary">
                     <Check />
-                    {b.consent
-                      ? ready
-                        ? "Save & send PDF"
-                        : "Save & open WhatsApp"
-                      : "Save bill"}
+                    Save bill & preview image
                   </button>
                 </div>
               </aside>
