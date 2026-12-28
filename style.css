@@ -521,3 +521,25 @@ center {
     flex: 1;
   }
 }
+.xlsx,
+.syncLog {
+  background: #e2f5ef;
+  color: #00664e;
+  border: 1px solid #afdacc;
+  padding: 14px;
+  border-radius: 12px;
+  margin: 0 auto 16px;
+  width: 100%;
+}
+.syncLog {
+  max-width: 720px;
+  font-weight: 600;
+}
+.syncLog small {
+  font-size: 14px;
+}
+@media print {
+  .syncLog {
+    display: none;
+  }
+}

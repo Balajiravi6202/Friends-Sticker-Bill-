@@ -19,3 +19,18 @@ Open http://127.0.0.1:4173 and enter the shop phone and address in Settings. Reb
 Save a bill or open it from History. The browser renders the invoice as one or more PNG images on the device. Tap Share to WhatsApp, choose WhatsApp and confirm the recipient. Share only with the customer’s permission. The share payload contains image files only. If file sharing is unavailable, save the PNGs and attach them manually. Print / PDF remains separate.
 
 Vercel uses a static build. The optional PDF Worker is separate and is not called by the image sharing UI. Keep the Worker behind owner-only authentication if used.
+
+## Excel and WhatsApp on Vercel
+
+Each save builds an XLSX snapshot in IndexedDB on the current device. History exports all local bills including prior invoices. Optional downloads create new copies. There is no OneDrive sync. Clearing browser data removes local records.
+
+For direct WhatsApp image sending set these production environment variables in Vercel and redeploy. Keep all values server-side.
+
+- WA_TOKEN (Meta access token with WhatsApp messaging access)
+- WA_PHONE_ID (sender phone number ID)
+- WA_VERSION (supported Graph API version with v prefix)
+- WA_IMAGE_TEMPLATE (approved utility template with IMAGE header, fixed body, no variables or buttons)
+- WA_LANGUAGE (approved template language code)
+- BILLING_SEND_KEY (a unique random secret of 32 bytes or more, separate from Meta credentials)
+
+Open Settings and unlock with the shop send key, never the Meta token. The key is held only for this tab until reload. Restrict deployment access to staff. With permission, tick the consent box for that recipient before saving. Saving starts one template message per PNG page, with no automatic retries. Keep the tab open until it finishes. API acceptance does not prove delivery. Check the business account before retrying an uncertain send. Manual sharing remains available.

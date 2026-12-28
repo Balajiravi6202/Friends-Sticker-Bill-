@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { Download, Share2 } from "lucide-react";
 
-function phone(v) {
+export function phone(v) {
   const n = v.replace(/[\s()+-]/g, "");
   return /^(91|0)?[6-9]\d{9}$/.test(n) ? "91" + n.slice(-10) : "";
 }
@@ -11,7 +11,7 @@ const ink = "#122438",
   coral = "#ff623c",
   teal = "#006e5b",
   white = "#fff";
-function paint(d, money, line) {
+export function paint(d, money, line) {
   const canvas = document.createElement("canvas"),
     c = canvas.getContext("2d");
   const font = (size, bold) =>

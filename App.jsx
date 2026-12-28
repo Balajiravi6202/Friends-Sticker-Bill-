@@ -1,3 +1,5 @@
+import { useActions } from "./workflows.jsx";
+import { excel, downloadExcel } from "./excel.js";
 import BillImage from "./BillImage.jsx";
 import React, { useState as state } from "react";
 import { createRoot } from "react-dom/client";
@@ -90,6 +92,7 @@ function write(k, v) {
   }
 }
 function App() {
+  const actions = useActions(money, line);
   const [page, go] = state(0),
     [shop, setShop] = state(() =>
       read("shop", {
@@ -118,6 +121,7 @@ function App() {
           {...extra}
           onChange={(e) => {
             let v = { [key]: e.target.value };
+            if (key === "phone") v.consent = false;
             i === null ? change(v) : update(i, v);
           }}
         />
@@ -138,10 +142,14 @@ function App() {
       return alert("Check the discount and amount received.");
     if (JSON.stringify(read("bills", [])) !== JSON.stringify(all))
       return alert("Bills changed in another tab. Refresh before saving.");
+    if (actions.busy) return;
+    if (!actions.validate(b))
+      return alert("Enter a valid Indian WhatsApp number.");
     let doc = { ...b, shop, num, sub, taxAmt, total, due },
       next = [doc, ...all];
     if (write("bills", next)) {
       set(next);
+      actions.saved(doc, next);
       show(doc);
       edit(blank());
       window.scrollTo(0, 0);
@@ -250,6 +258,7 @@ function App() {
                 Print / PDF
               </button>
             </div>
+            {actions.notice(view)}
             <BillImage key={view.num} bill={view} money={money} line={line} />
             <article className="printBill">
               <h1>{view.shop.name}</h1>
@@ -311,11 +320,7 @@ function App() {
           >
             <h1>Shop settings</h1>
             <article>
-              <strong>WhatsApp · Image sharing</strong>
-              <small>
-                Save a bill, tap Share to WhatsApp and choose the recipient. The
-                image is created on this device.
-              </small>
+              {actions.settings}
               <hr />
               {Object.keys(shop).map((k) => (
                 <label key={k}>
@@ -343,6 +348,13 @@ function App() {
               </button>
             </div>
             <section>
+              <button
+                className="xlsx"
+                onClick={() => downloadExcel(excel(all, line))}
+              >
+                <Download />
+                Download Excel (.xlsx)
+              </button>
               <input
                 placeholder="Search customer, phone, date or bill number"
                 value={q}
@@ -402,6 +414,7 @@ function App() {
                     {field("Customer name", "name", "Walk-in customer")}
                     {field("Phone number", "phone", "Mobile number", "tel")}
                   </div>
+                  {actions.option(b, change)}
                 </section>
                 <section>
                   <h2>
@@ -576,7 +589,11 @@ function App() {
                   </p>
                   <button className="primary">
                     <Check />
-                    Save bill & preview image
+                    {actions.busy
+                      ? "Sending…"
+                      : actions.enabled && b.consent
+                        ? "Save bill & send image"
+                        : "Save bill & preview image"}
                   </button>
                 </div>
               </aside>
