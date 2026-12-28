@@ -1,3 +1,4 @@
+import { parseLog, entries } from "./receipts.js";
 import { unzipSync, strFromU8, strToU8, zipSync } from "fflate";
 import { tables } from "./excel.js";
 const fail = (
@@ -65,6 +66,7 @@ function toBills(rows, line) {
     shop,
     tel,
     address,
+    history,
   ] of rows.Bills.slice(1)) {
     if (
       !/^INV-\d{1,12}$/.test(num) ||
@@ -83,6 +85,7 @@ function toBills(rows, line) {
       taxAmt: +taxAmt,
       total: +total,
       paid: +paid,
+      payments: parseLog(history, { num, date, paid, mode }),
       due: +due,
       mode,
       note,
@@ -172,6 +175,12 @@ export async function readBook(file, line) {
     const path = target.startsWith("/") ? target.slice(1) : "xl/" + target;
     const doc = parseXML(files[path]);
     rows[n] = sheetData(doc, strings, headers[n][0].length);
+    if (
+      n === "Bills" &&
+      rows[n][0]?.[16] === "" &&
+      rows[n].every((r) => !r[16])
+    )
+      rows[n][0][16] = "Payment history";
     if (!rows[n].length || !same(rows[n][0], headers[n][0])) fail();
     sheets[n] = { doc, path };
   }
@@ -179,7 +188,9 @@ export async function readBook(file, line) {
 }
 export function merge(book, all, line) {
   const ids = new Map(book.bills.map((d) => [d.num, d])),
-    add = [];
+    add = [],
+    updated = new Map();
+  let incoming = false;
   for (const d of all) {
     const prior = ids.get(d.num);
     if (!prior) {
@@ -188,8 +199,20 @@ export function merge(book, all, line) {
     }
     const a = tables([prior], line),
       b = tables([d], line);
+    const base = (row) => row.filter((_, i) => ![9, 10, 11, 16].includes(i));
+    const previous = entries(prior),
+      current = entries(d);
+    const matches = previous
+      .slice(0, current.length)
+      .every(
+        (p, i) =>
+          p.date === current[i].date &&
+          p.method === current[i].method &&
+          moneyEq(p.amount, current[i].amount),
+      );
     if (
-      !same(a.Bills[1], b.Bills[1]) ||
+      !matches ||
+      !same(base(a.Bills[1]), base(b.Bills[1])) ||
       a.Items.length !== b.Items.length ||
       !a.Items.every((r, i) => same(r, b.Items[i]))
     )
@@ -198,10 +221,17 @@ export function merge(book, all, line) {
           d.num +
           ". No changes made. Check the invoice numbers.",
       );
+    if (previous.length < current.length) updated.set(d.num, d);
+    if (previous.length > current.length) incoming = true;
   }
-  const combined = [...book.bills, ...add.reverse()];
+  const combined = [
+    ...book.bills.map((d) => updated.get(d.num) || d),
+    ...add.reverse(),
+  ];
   return {
     combined,
+    updated,
+    incoming,
     add,
     history: [...combined].sort((a, b) => seq(b) - seq(a)),
   };
@@ -248,6 +278,20 @@ function appended(book, changes, line) {
     )
       fail("The linked sheet has a custom layout. Import a copy instead.");
     let count = rows.length;
+    if (name === "Bills") {
+      if (
+        !rows[0].querySelector('c[r="Q1"]') ||
+        !rows[0].querySelector('c[r="Q1"]').textContent
+      )
+        writeCell(rows[0], 16, "Payment history");
+      for (let i = 1; i < count; i++) {
+        if (changes.updated.has(book.bills[i - 1].num)) {
+          for (const j of [9, 10, 11, 16])
+            writeCell(rows[i], j, after.Bills[i][j]);
+        } else if (!book.rows.Bills[i][16] && after.Bills[i][16])
+          writeCell(rows[i], 16, after.Bills[i][16]);
+      }
+    }
     if (name === "Customers") {
       if (
         count !== before.Customers.length ||
@@ -272,7 +316,13 @@ function appended(book, changes, line) {
     for (const tag of ["dimension", "autoFilter"]) {
       const el = doc.querySelector(tag),
         range = el?.getAttribute("ref");
-      if (range) el.setAttribute("ref", range.replace(/\d+$/, String(count)));
+      if (range)
+        el.setAttribute(
+          "ref",
+          range
+            .replace(/:P(\d+)$/, name === "Bills" ? ":Q$1" : ":P$1")
+            .replace(/\d+$/, String(count)),
+        );
     }
     book.files[path] = strToU8(new XMLSerializer().serializeToString(doc));
   }
@@ -318,11 +368,11 @@ export async function sync(handle, all, line, allowImport = false) {
   const f = await handle.getFile(),
     book = await readBook(f, line),
     change = merge(book, all, line);
-  if (!allowImport && change.history.length !== all.length)
+  if (!allowImport && (change.incoming || change.history.length !== all.length))
     fail(
       "The Excel file has new bills. Open History and sync before billing again.",
     );
-  if (change.add.length) {
+  if (change.add.length || change.updated.size) {
     const blob = appended(book, change, line);
     const latest = await handle.getFile();
     if (latest.lastModified !== f.lastModified || latest.size !== f.size)

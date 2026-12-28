@@ -29,6 +29,8 @@ import {
   Store,
 } from "lucide-react";
 import "./style.css";
+import { Payments, Receipt } from "./Payments.jsx";
+import { entries } from "./receipts.js";
 const money = (n) =>
     "₹" +
     Number(n).toLocaleString("en-IN", {
@@ -156,6 +158,17 @@ function App() {
       window.scrollTo(0, 0);
     }
   }
+  function postPayment(doc) {
+    if (JSON.stringify(read("bills", [])) !== JSON.stringify(all))
+      return alert("Bills changed. Refresh before recording a payment.");
+    const next = all.map((d) => (d.num === doc.num ? doc : d));
+    if (write("bills", next)) {
+      set(next);
+      show(doc);
+      actions.saved(doc, next);
+      window.scrollTo(0, 0);
+    }
+  }
   function nav(i) {
     go(i);
     show(null);
@@ -229,16 +242,19 @@ function App() {
             Friends Billing
           </strong>
           <nav>
-            {[ReceiptText, History, Settings].map((Icon, i) => (
-              <button
-                key={i}
-                className={page === i ? "active" : ""}
-                onClick={() => nav(i)}
-              >
-                <Icon />
-                {["New bill", "History", "Settings"][i]}
-              </button>
-            ))}
+            {[ReceiptText, History, Wallet, Settings].map((Icon, index) => {
+              const i = [0, 1, 3, 2][index];
+              return (
+                <button
+                  key={i}
+                  className={page === i ? "active" : ""}
+                  onClick={() => nav(i)}
+                >
+                  <Icon />
+                  {["New bill", "History", "Settings", "Payments"][i]}
+                </button>
+              );
+            })}
           </nav>
           <span className="shop">
             <Store />
@@ -252,7 +268,7 @@ function App() {
             <div className="bar tools">
               <button onClick={() => nav(page)}>
                 <ArrowLeft />
-                {page ? "History" : "New bill"}
+                {page === 3 ? "Payments" : page ? "History" : "New bill"}
               </button>
               <button className="primary" onClick={() => window.print()}>
                 <Printer />
@@ -260,6 +276,13 @@ function App() {
               </button>
             </div>
             {actions.notice(view)}
+            <Receipt
+              key={view.num + "-" + view.paid}
+              bill={view}
+              money={money}
+              today={today()}
+              onSave={postPayment}
+            />
             <BillImage key={view.num} bill={view} money={money} line={line} />
             <article className="printBill">
               <h1>{view.shop.name}</h1>
@@ -303,11 +326,28 @@ function App() {
               <h2>
                 Balance<span>{money(view.due)}</span>
               </h2>
+              {view.payments?.length > 0 &&
+                entries(view).map((r, i) => (
+                  <p key={i}>
+                    {r.date} · {r.method}
+                    <span>{money(r.amount)}</span>
+                  </p>
+                ))}
               <hr />
               {view.note}
               <center>Thank you for your business!</center>
             </article>
           </>
+        ) : page === 3 ? (
+          <Payments
+            all={all}
+            money={money}
+            today={today()}
+            open={(d) => {
+              show(d);
+              window.scrollTo(0, 0);
+            }}
+          />
         ) : page === 2 ? (
           <form
             onSubmit={(e) => {

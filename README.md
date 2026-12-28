@@ -40,3 +40,9 @@ Open Settings and unlock with the shop send key, never the Meta token. The key i
 In History, choose Link existing Excel and select the original .xlsx exported by Friends Billing. Allow editing. The app merges matching invoices by invoice number, adds missing bills to History and appends new rows to Bills and Items. Customers totals update in place. Conflicting invoice numbers stop synchronization. Use a single billing device and keep the file closed in desktop Excel while saving. Use Sync now to renew access, re-read the file or catch up after a failed write. Unlink leaves the file and browser history intact.
 
 Create & link once is for a new file. On browsers without file write support, Import a copy merges prior bills into browser storage only. Download Excel copy is a manual backup. Custom worksheets, formulas in billing columns and modified column layouts are unsupported.
+
+## Payments
+
+Payments shows outstanding balances, receipts by payment date, and open invoices at least 30 days old. The age is measured from the invoice date. Choose a bill, select Record payment and enter money already received by cash, UPI or card. This records a receipt and updates the invoice. It does not charge the customer or automatically resend the invoice. Use the image preview to share the updated balance manually.
+
+Payment CSV exports the complete receipt log. Older workbooks without receipt dates treat the previously received amount as a payment on the invoice date. The next Excel update adds a Payment history column to Bills. Sync accepts extensions to a matching history and rejects conflicting payment sequences.

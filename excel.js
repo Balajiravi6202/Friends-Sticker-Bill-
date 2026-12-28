@@ -1,3 +1,4 @@
+import { logText } from "./receipts.js";
 import { zipSync, strToU8 } from "fflate";
 const root = "http://schemas.openxmlformats.org/",
   ss = root + "spreadsheetml/2006/main",
@@ -164,6 +165,7 @@ export function tables(all, line) {
         "Shop",
         "Shop phone",
         "Address",
+        "Payment history",
       ],
     ],
     Items = [
@@ -203,6 +205,7 @@ export function tables(all, line) {
       d.shop.name,
       d.shop.phone,
       d.shop.address,
+      logText(d),
     ]);
     for (const r of d.items) {
       let area = r.unit !== "Piece";

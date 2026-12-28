@@ -1,0 +1,187 @@
+.pCards {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  margin: 8px 0 22px;
+}
+.pCards > div {
+  background: white;
+  border-radius: 16px;
+  border: 1px solid #e0e6e8;
+  padding: 22px;
+}
+.pCards > div:first-child {
+  background: #122438;
+  color: white;
+}
+.pCards > div:first-child small {
+  color: #ccdae7;
+}
+.pCards svg,
+.pHead svg {
+  color: #00846f;
+}
+.pCards > div:first-child svg {
+  color: #69e2cc;
+}
+.pCards > div:last-child svg {
+  color: #e54029;
+}
+.pCards h2 {
+  font-size: clamp(20px, 2.4vw, 32px);
+  margin: 18px 0 8px;
+  overflow-wrap: anywhere;
+}
+.pCards small,
+.pay small,
+.receipt small {
+  font-size: 13px;
+  line-height: 1.5;
+}
+.pSearch,
+.pTabs,
+.pHead,
+.pInputs {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.pSearch label {
+  flex: 1;
+  position: relative;
+}
+.pSearch svg {
+  position: absolute;
+  left: 12px;
+  top: 12px;
+  color: #657481;
+}
+.pSearch input {
+  padding-left: 38px;
+  margin: 0;
+}
+.pSearch select {
+  width: auto;
+  margin: 0;
+}
+.pTabs {
+  margin: 14px 0;
+}
+.pTabs button {
+  border: 0;
+  padding: 10px 14px;
+  color: #48505d;
+}
+.pTabs button[aria-pressed="true"] {
+  color: #006e5b;
+  background: #e2f5ef;
+}
+.pRow {
+  border-width: 1px 0 0;
+  border-radius: 0;
+  white-space: normal;
+  text-align: left;
+  width: 100%;
+  padding: 18px 3px;
+}
+.pRow span:first-child {
+  flex: 1;
+  overflow-wrap: anywhere;
+}
+.pRow span + span {
+  text-align: right;
+  color: #006e5b;
+}
+.pEmpty {
+  display: flex;
+  gap: 12px;
+  justify-content: center;
+  color: #536579;
+  padding: 32px 4px;
+}
+.receipt {
+  max-width: 720px;
+  margin: 0 auto 16px;
+}
+.pHead {
+  justify-content: space-between;
+  flex-wrap: wrap;
+  overflow-wrap: anywhere;
+}
+.pHead b {
+  background: #e2f5ef;
+  color: #006e5b;
+  font-size: 14px;
+}
+.receipt details {
+  margin-top: 18px;
+  color: #43546a;
+}
+.receipt summary {
+  cursor: pointer;
+}
+.receipt .collect {
+  background: #006e5b;
+  color: white;
+  flex: 1;
+}
+.receipt > .collect {
+  width: 100%;
+  margin-top: 18px;
+}
+.pInputs {
+  margin-top: 18px;
+  align-items: end;
+}
+.pInputs label {
+  flex: 1;
+  min-width: 0;
+}
+.pay button:disabled,
+.receipt button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+@media (max-width: 760px) {
+  .pCards {
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .pCards > div {
+    padding: 14px;
+  }
+  .pCards > div:first-child {
+    grid-column: span 2;
+  }
+  .pCards > div:first-child h2 {
+    font-size: 28px;
+  }
+  .pCards strong,
+  .pCards small {
+    font-size: 12px;
+  }
+  .pSearch,
+  .pInputs {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .pTabs {
+    gap: 2px;
+    justify-content: space-between;
+  }
+  .pTabs button {
+    font-size: 12px;
+    padding: 10px 6px;
+  }
+  .pRow {
+    font-size: 13px;
+  }
+  .pRow small {
+    font-size: 12px;
+  }
+}
+@media print {
+  .receipt {
+    display: none;
+  }
+}
