@@ -1,14 +1,12 @@
 import React, { useState, useEffect } from "react";
 import { phone, paint } from "./BillImage.jsx";
-import { archive, excel, downloadExcel } from "./excel.js";
+import { archive, excel } from "./excel.js";
+import { saveLedger } from "./ledger.js";
 export function useActions(money, line) {
   const [available, configure] = useState(false),
     [key, unlock] = useState(""),
     [log, update] = useState({}),
     [busy, lock] = useState(false);
-  const [auto, setAuto] = useState(
-    () => localStorage.getItem("excelAuto") === "yes",
-  );
   useEffect(() => {
     fetch("/api/whatsapp")
       .then((r) => (r.ok ? r.json() : {}))
@@ -33,22 +31,11 @@ export function useActions(money, line) {
   }
   const settings = (
     <>
-      <strong>Excel · automatic saving</strong>
+      <strong>Excel · one workbook</strong>
       <small>
-        All saved bills are included in a single workbook on this browser.
-        Download a copy from History before clearing site data.
+        Go to History to link an existing Excel file. New bills stay in this
+        browser and sync to your linked workbook. No automatic downloads.
       </small>
-      <label className="opt">
-        <input
-          type="checkbox"
-          checked={auto}
-          onChange={(e) => {
-            setAuto(e.target.checked);
-            localStorage.setItem("excelAuto", e.target.checked ? "yes" : "no");
-          }}
-        />
-        Also download an updated Excel copy after each bill
-      </label>
       <hr />
       <strong>
         WhatsApp ·{" "}
@@ -103,17 +90,22 @@ export function useActions(money, line) {
     msg("excel", "Saving Excel…");
     try {
       const blob = excel(all, line);
-      const writing = archive(blob);
-      if (auto) downloadExcel(blob);
-      writing
-        .then(() =>
+      Promise.all([archive(blob), saveLedger(all, line)])
+        .then(([, name]) =>
           msg(
             "excel",
-            "Excel updated in this browser · " + all.length + " bills",
+            name
+              ? "Updated " + name + " · " + all.length + " bills"
+              : "Excel updated in this browser · " + all.length + " bills",
           ),
         )
-        .catch(() =>
-          msg("excel", "Excel storage failed. Download it from History."),
+        .catch((e) =>
+          msg(
+            "excel",
+            "Bill saved locally. Excel sync incomplete. " +
+              e.message +
+              " Open History to sync.",
+          ),
         );
     } catch {
       msg("excel", "Could not save Excel. Export from History.");

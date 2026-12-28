@@ -143,6 +143,9 @@ function workbook(sheets) {
   return new Blob([zipSync(files)], { type: mime + "sheet" });
 }
 export function excel(all, line) {
+  return workbook(tables([...all].reverse(), line));
+}
+export function tables(all, line) {
   const Bills = [
       [
         "Invoice",
@@ -226,7 +229,7 @@ export function excel(all, line) {
     entry[5] += d.due;
   }
   Customers.push(...byPhone.values());
-  return workbook({ Bills, Items, Customers });
+  return { Bills, Items, Customers };
 }
 export function downloadExcel(blob) {
   const a = document.createElement("a");

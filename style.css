@@ -543,3 +543,35 @@ center {
     display: none;
   }
 }
+.workbook fieldset {
+  border: 0;
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 0;
+  margin: 16px 0 0;
+  min-width: 0;
+}
+.workbook strong {
+  overflow-wrap: anywhere;
+}
+.workbook strong svg {
+  color: #006e5b;
+}
+.workbook small {
+  font-size: 14px;
+  line-height: 1.5;
+}
+.workbook .green {
+  background: #006e5b;
+  color: white;
+}
+.workbook [role="status"] {
+  font-weight: 600;
+  color: #203545;
+}
+@media (max-width: 540px) {
+  .workbook button {
+    width: 100%;
+  }
+}

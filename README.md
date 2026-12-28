@@ -22,7 +22,7 @@ Vercel uses a static build. The optional PDF Worker is separate and is not calle
 
 ## Excel and WhatsApp on Vercel
 
-Each save builds an XLSX snapshot in IndexedDB on the current device. History exports all local bills including prior invoices. Optional downloads create new copies. There is no OneDrive sync. Clearing browser data removes local records.
+Each save builds an XLSX snapshot in IndexedDB on the current device. History exports all local bills including prior invoices. Only the explicit Download Excel copy button creates a download. There is no OneDrive sync. Clearing browser data removes local records.
 
 For direct WhatsApp image sending set these production environment variables in Vercel and redeploy. Keep all values server-side.
 
@@ -34,3 +34,9 @@ For direct WhatsApp image sending set these production environment variables in 
 - BILLING_SEND_KEY (a unique random secret of 32 bytes or more, separate from Meta credentials)
 
 Open Settings and unlock with the shop send key, never the Meta token. The key is held only for this tab until reload. Restrict deployment access to staff. With permission, tick the consent box for that recipient before saving. Saving starts one template message per PNG page, with no automatic retries. Keep the tab open until it finishes. API acceptance does not prove delivery. Check the business account before retrying an uncertain send. Manual sharing remains available.
+
+## Keep one Excel file
+
+In History, choose Link existing Excel and select the original .xlsx exported by Friends Billing. Allow editing. The app merges matching invoices by invoice number, adds missing bills to History and appends new rows to Bills and Items. Customers totals update in place. Conflicting invoice numbers stop synchronization. Use a single billing device and keep the file closed in desktop Excel while saving. Use Sync now to renew access, re-read the file or catch up after a failed write. Unlink leaves the file and browser history intact.
+
+Create & link once is for a new file. On browsers without file write support, Import a copy merges prior bills into browser storage only. Download Excel copy is a manual backup. Custom worksheets, formulas in billing columns and modified column layouts are unsupported.

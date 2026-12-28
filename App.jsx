@@ -1,5 +1,6 @@
 import { useActions } from "./workflows.jsx";
-import { excel, downloadExcel } from "./excel.js";
+import Workbook from "./Workbook.jsx";
+import { nextNumber } from "./ledger.js";
 import BillImage from "./BillImage.jsx";
 import React, { useState as state } from "react";
 import { createRoot } from "react-dom/client";
@@ -106,7 +107,7 @@ function App() {
     [view, show] = state(null),
     [q, search] = state("");
   const change = (o) => edit({ ...b, ...o }),
-    num = "INV-" + String(all.length + 1).padStart(4, "0");
+    num = nextNumber(all);
   const { sub, taxAmt, total, due } = totals(b);
   function field(label, key, ph = "", type = "text", i = null, extra = {}) {
     let obj = i === null ? b : b.items[i];
@@ -347,14 +348,17 @@ function App() {
                 Export CSV
               </button>
             </div>
+            <Workbook
+              all={all}
+              line={line}
+              onMerge={(history) => {
+                if (!write("bills", history)) return false;
+                set(history);
+                search("");
+                return true;
+              }}
+            />
             <section>
-              <button
-                className="xlsx"
-                onClick={() => downloadExcel(excel(all, line))}
-              >
-                <Download />
-                Download Excel (.xlsx)
-              </button>
               <input
                 placeholder="Search customer, phone, date or bill number"
                 value={q}
@@ -383,7 +387,9 @@ function App() {
                 ))}
               <small>
                 {all.length
-                  ? "Bills are stored in this browser only."
+                  ? all.length +
+                    (all.length === 1 ? " bill" : " bills") +
+                    " in History"
                   : "No bills saved on this browser yet."}
               </small>
             </section>
