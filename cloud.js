@@ -25,7 +25,7 @@ export async function request(body, check = false) {
     window.dispatchEvent(new Event("locked"));
     return { mode: "login" };
   }
-  if (!r.ok) throw Error(result.error || "Cloud request failed.");
+  if (!r.ok) throw Object.assign(Error(result.error || "Cloud request failed."), { status: r.status });
   return result;
 }
 export async function persist(changes) {

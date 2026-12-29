@@ -18,6 +18,7 @@ import {
   get,
   persist,
 } from "./cloud.js";
+import { planImport, combine, migrate } from "./migration.js";
 import "./login.css";
 function exportLocal() {
   const a = document.createElement("a");
@@ -36,49 +37,31 @@ export default function Login({ children }) {
   const [mode, set] = useState("loading"),
     [err, say] = useState(""),
     [busy, lock] = useState(false),
+    [notice, notify] = useState(""),
     [pending, mark] = useState(false),
     [box, show] = useState(null),
     [generation, renew] = useState(0);
   function close() {
     activate(null);
     toggle(false);
+    notify("");
     set("login");
     mark(false);
     show(null);
     say("");
   }
   function preview(local) {
-    const bills = get("bills", []),
-      orders = get("orders", []);
-    const unique = (source, target, key) =>
-      source.filter((s) => !target.some((t) => t[key] === s[key]));
-    const addBills = unique(local.bills, bills, "num"),
-      addOrders = unique(local.orders, orders, "id");
-    const skipped =
-      local.bills.length +
-      local.orders.length -
-      addBills.length -
-      addOrders.length;
-    const shop =
-      local.shop && typeof local.shop.name === "string"
-        ? {
-            name: local.shop.name,
-            phone: String(local.shop.phone || ""),
-            address: String(local.shop.address || ""),
-          }
-        : null;
-    show({
-      addBills,
-      addOrders,
-      skipped,
-      shop: !get("shop", null) ? shop : null,
-    });
+    show(planImport(local, {
+      bills: get("bills", []), orders: get("orders", []), shop: get("shop", null),
+    }));
   }
   async function load(body) {
     lock(true);
     say("");
     try {
-      const s = await request(body);
+      const result = await migrate(await request(body), legacy, request);
+      const s = result.state;
+      notify(result.notice || "");
       if (!["local", "login", "cloud"].includes(s.mode))
         throw Error("Unexpected server response.");
       privateSite(s.site === true);
@@ -87,13 +70,15 @@ export default function Login({ children }) {
       mark(false);
       show(null);
       renew((n) => n + 1);
-      if (s.mode === "cloud" && s.version === 0) {
+      if (s.site && s.mode === "cloud" && s.version === 0) {
         const old = legacy();
         if (old.bills.length || old.orders.length || old.shop) preview(old);
       }
     } catch (e) {
       say(e.message);
-      if (mode === "loading") set("error");
+      if (mode === "loading" || mode === "login") {
+        if (e.status !== 401) set("error");
+      }
     } finally {
       lock(false);
     }
@@ -117,7 +102,7 @@ export default function Login({ children }) {
               !document.querySelector("main form,.syncOverlay") &&
               !document.querySelector("main input:focus,main select:focus") &&
               !document.querySelector("main input[type=search]")?.value;
-            if (idle) await load();
+            if (idle) return await load();
             else mark(true);
           }
           say("");
@@ -137,13 +122,7 @@ export default function Login({ children }) {
   async function upload() {
     lock(true);
     try {
-      const bills = [...get("bills", []), ...box.addBills].sort(
-        (a, b) => +b.num.slice(4) - Number(a.num.slice(4)),
-      );
-      const orders = [...get("orders", []), ...box.addOrders].sort(
-        (a, b) => +b.id.slice(4) - Number(a.id.slice(4)),
-      );
-      await persist({ bills, orders, ...(box.shop ? { shop: box.shop } : {}) });
+      await persist(combine({ bills: get("bills", []), orders: get("orders", []) }, box));
       show(null);
       renew((n) => n + 1);
     } catch (e) {
@@ -207,7 +186,7 @@ export default function Login({ children }) {
               }}
             >
               <h1>Owner sign in</h1>
-              <p>Access your invoices, orders and payments.</p>
+              <p>Sign in to sync bills and orders from this browser automatically.</p>
               <label>
                 Email address
                 <input
@@ -303,6 +282,11 @@ export default function Login({ children }) {
       {err && (
         <p className="wrap" role="alert">
           {err}
+        </p>
+      )}
+      {notice && (
+        <p className="wrap" role="status">
+          {notice} <button onClick={exportLocal}>Back up browser records</button>
         </p>
       )}
       {pending && (

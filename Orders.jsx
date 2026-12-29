@@ -182,7 +182,7 @@ export default function Orders({ today, money }) {
     const next = o.id
       ? orders.map((r) => (r.id === o.id ? o : r))
       : [
-          { ...o, id: "ORD-" + String(orders.length + 1).padStart(4, "0") },
+          { ...o, id: "ORD-" + String(orders.reduce((max, row) => Math.max(max, Number(row.id.slice(4))), 0) + 1).padStart(4, "0") },
           ...orders,
         ];
     try {
