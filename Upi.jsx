@@ -11,9 +11,14 @@ const validName = (v) =>
 function valid(p) {
   return p && validId(p.id) && validName(p.name);
 }
+const shopCode =
+  "upi://pay?pa=9566456992@okbizaxis&pn=Friends%20Stickers&mc=5198&aid=uGICAgID92fexBQ&ver=01&mode=01&tr=BCR2DN6TYXZ5LHZ6";
 function read() {
   try {
-    return JSON.parse(localStorage.getItem("upiReceiver")) || {};
+    const saved = localStorage.getItem("upiReceiver");
+    return saved === null
+      ? { ...decode(shopCode), enabled: true }
+      : JSON.parse(saved) || {};
   } catch {
     return {};
   }
@@ -61,7 +66,15 @@ function decode(raw) {
     params.getAll("pa").length !== 1 ||
     params.getAll("pn").length !== 1 ||
     !valid({ id, name }) ||
-    ["am", "mam", "expire", "tr"].some((k) => params.has(k)) ||
+    ["am", "mam", "expire", "expiry", "exp"].some((k) => params.has(k)) ||
+    // Reusable Google Pay merchant codes can include a fixed store reference.
+    (params.has("tr") &&
+      !(
+        params.get("mode") === "01" &&
+        /^BCR[A-Z0-9]+$/.test(params.get("tr")) &&
+        /^\d{4}$/.test(params.get("mc")) &&
+        params.get("aid")
+      )) ||
     (params.has("cu") && params.get("cu") !== "INR")
   )
     throw Error();
@@ -137,6 +150,16 @@ export function UpiSettings() {
         />
         Show QR on bills
       </label>
+      <button
+        type="button"
+        onClick={() => {
+          set({ ...decode(shopCode), enabled: true });
+          check(false);
+          say("Friends Stickers QR restored. Check and save settings.");
+        }}
+      >
+        Use Friends Stickers QR
+      </button>
       {p.enabled && (
         <>
           <label>
@@ -205,7 +228,8 @@ export function saveReceiver(s) {
   }
   try {
     if (qrEnabled) localStorage.setItem("upiReceiver", JSON.stringify(p));
-    else localStorage.removeItem("upiReceiver");
+    else
+      localStorage.setItem("upiReceiver", JSON.stringify({ enabled: false }));
   } catch {
     alert("Could not save QR settings.");
     return null;
