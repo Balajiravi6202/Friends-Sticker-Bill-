@@ -37,15 +37,15 @@ export function makeHandler(getDB) {
         ? reply(200, { mode: "local" })
         : reply(503, { error: "Cloud login is not configured." });
     }
-    if (
-      !uri ||
-      !password ||
-      password.length < 16 ||
-      !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)
-    )
+    const issues = [];
+    if (!uri) issues.push("Connect MongoDB Atlas (MONGODB_URI).");
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email))
+      issues.push("Set BILLING_EMAIL to a valid email address.");
+    if (!password || password.length < 16)
+      issues.push("Set BILLING_PASSWORD to at least 16 characters.");
+    if (issues.length)
       return reply(503, {
-        error:
-          "Cloud setup incomplete. Check MongoDB, owner email and password in Vercel.",
+        error: "Vercel Production setup: " + issues.join(" ") + " Then redeploy.",
       });
     if (
       req.headers["x-friends"] !== "1" ||

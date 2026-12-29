@@ -67,6 +67,12 @@ test("owner email, password, session, version checks and sign out", async () => 
   assert.equal((await call()).data.mode, "local");
   process.env.MONGODB_URI = "test";
   assert.equal((await call()).status, 503);
+  process.env.BILLING_EMAIL = email;
+  process.env.BILLING_PASSWORD = "short";
+  const setup = await call();
+  assert.equal(setup.status, 503);
+  assert.match(setup.data.error, /BILLING_PASSWORD.*16/);
+  assert.doesNotMatch(setup.data.error, /short|@|BILLING_EMAIL|MONGODB_URI/);
   Object.assign(process.env, {
     BILLING_PASSWORD: password,
     BILLING_EMAIL: email,
