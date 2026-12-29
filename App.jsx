@@ -1,3 +1,4 @@
+import { UpiSettings, saveReceiver, PrintQR } from "./Upi.jsx";
 import { useActions } from "./workflows.jsx";
 import Workbook from "./Workbook.jsx";
 import { nextNumber } from "./ledger.js";
@@ -286,7 +287,12 @@ function App() {
               today={today()}
               onSave={postPayment}
             />
-            <BillImage key={view.num} bill={view} money={money} line={line} />
+            <BillImage
+              key={view.num + "-" + view.due}
+              bill={view}
+              money={money}
+              line={line}
+            />
             <article className="printBill">
               <h1>{view.shop.name}</h1>
               {view.shop.address} {view.shop.phone}
@@ -337,6 +343,7 @@ function App() {
                   </p>
                 ))}
               <hr />
+              <PrintQR bill={view} money={money} />
               {view.note}
               <center>Thank you for your business!</center>
             </article>
@@ -355,7 +362,8 @@ function App() {
           <form
             onSubmit={(e) => {
               e.preventDefault();
-              let s = Object.fromEntries(new FormData(e.target));
+              let s = saveReceiver(Object.fromEntries(new FormData(e.target)));
+              if (!s) return;
               if (write("shop", s)) {
                 setShop(s);
                 nav(0);
@@ -364,6 +372,7 @@ function App() {
           >
             <h1>Shop settings</h1>
             <article>
+              <UpiSettings />
               {actions.settings}
               <hr />
               {Object.keys(shop).map((k) => (

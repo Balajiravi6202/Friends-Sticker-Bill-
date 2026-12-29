@@ -52,3 +52,9 @@ Payment CSV exports the complete receipt log. Older workbooks without receipt da
 In New bill, type at least three digits of a saved Indian mobile number or two characters of a customer name. Select a suggestion to fill both fields. An exact mobile match fills an empty name when the number belongs to one saved name. Shared numbers show separate choices. Matching uses this browser's bill history, including invoices imported from Excel.
 
 The customer card lists previous balances separately from the current bill. Open an unpaid invoice to record money received, then return to the draft. Use rate copies the latest price for the same item description and pricing unit. Piece rates and square-foot rates stay separate.
+
+## UPI QR on bills
+
+In Settings, enable Show QR on bills. Upload a reusable UPI QR with a payee ID and name to preserve the original payment URI, or enter the verified UPI ID and payee name to request the current balance. Confirm the receiver and save. The setting is stored in this browser and applies to new and reopened bills. QR images are decoded locally. Single-use codes and codes with an embedded payment amount are unsupported.
+
+Verify the destination and amount in your UPI app before sharing. Old bill images can still be scanned. Share the latest bill after part payments. Check the bank credit and use Record payment to record the UPI payment manually. Scanning does not confirm a transaction. Fully paid bills have no QR.

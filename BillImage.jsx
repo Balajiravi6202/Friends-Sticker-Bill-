@@ -1,3 +1,4 @@
+import { paymentQR } from "./Upi.jsx";
 import React, { useEffect, useState } from "react";
 import { Download, Share2 } from "lucide-react";
 
@@ -131,7 +132,8 @@ export function paint(d, money, line) {
   const sums = [["Subtotal", money(d.sub)]];
   if (+d.discount) sums.push(["Discount", "− " + money(d.discount)]);
   if (+d.tax) sums.push(["Tax (" + d.tax + "%)", money(d.taxAmt)]);
-  add(59 * sums.length + 312, (y) => {
+  const pay = paymentQR(d);
+  add(59 * sums.length + 312 + (pay ? 396 : 0), (y) => {
     for (const [name, value] of sums) {
       label(name, 64, y + 36, 33, muted);
       label(value, 1016, y + 36, 33, ink, false, true, 535);
@@ -154,6 +156,40 @@ export function paint(d, money, line) {
       true,
     );
     label(money(d.due), 992, y + 231, 39, accent, true, true, 548);
+    if (pay) {
+      y += 298;
+      box(48, y, 984, 368, "#eaf6f4", 26);
+      box(65, y + 10, 348, 348, white, 15);
+      const n = pay.qr.getModuleCount(),
+        scale = Math.floor(344 / (n + 8)),
+        offset = Math.floor((348 - n * scale) / 2);
+      c.fillStyle = "#000";
+      for (let i = 0; i < n; i++)
+        for (let j = 0; j < n; j++)
+          if (pay.qr.isDark(i, j))
+            c.fillRect(
+              65 + offset + j * scale,
+              y + 10 + offset + i * scale,
+              scale,
+              scale,
+            );
+      label("SCAN TO PAY   /   UPI", 452, y + 65, 28, teal, true);
+      label(money(d.due), 452, y + 133, 54, ink, true, false, 544);
+      label(pay.name, 452, y + 194, 35, ink, true, false, 544);
+      label(pay.id, 452, y + 241, 31, muted, false, false, 544);
+      label(
+        pay.staticCode
+          ? "Enter the balance shown."
+          : "Check amount before paying.",
+        452,
+        y + 310,
+        29,
+        teal,
+        true,
+        false,
+        544,
+      );
+    }
   });
   if (d.note)
     for (const s of wrap(d.note, 30, 954))
