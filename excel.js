@@ -10,7 +10,7 @@ const esc = (v) =>
     .replaceAll("&", "&amp;")
     .replaceAll("<", "&lt;")
     .replaceAll(">", "&gt;");
-function workbook(sheets) {
+export function workbook(sheets) {
   const files = {},
     add = (p, s) =>
       (files[p] = strToU8(
@@ -234,14 +234,14 @@ export function tables(all, line) {
   Customers.push(...byPhone.values());
   return { Bills, Items, Customers };
 }
-export function downloadExcel(blob) {
+export function downloadExcel(blob, filename = "Friends-Billing.xlsx") {
   const a = document.createElement("a");
   a.href = URL.createObjectURL(blob);
-  a.download = "Friends-Billing.xlsx";
+  a.download = filename;
   a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 60000);
 }
-export function archive(blob) {
+export function archive(blob, filename = "Friends-Billing.xlsx") {
   return new Promise((resolve, reject) => {
     const open = indexedDB.open("FriendsBillingExcel", 1);
     open.onupgradeneeded = () => open.result.createObjectStore("files");
@@ -257,7 +257,7 @@ export function archive(blob) {
         db.close();
         reject(tx.error);
       };
-      tx.objectStore("files").put(blob, "Friends-Billing.xlsx");
+      tx.objectStore("files").put(blob, filename);
     };
   });
 }

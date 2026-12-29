@@ -7,6 +7,8 @@ import React, { useState as state } from "react";
 import { createRoot } from "react-dom/client";
 import {
   Layers,
+  ChartColumn,
+  ClipboardList,
   ReceiptText,
   History,
   Settings,
@@ -30,6 +32,9 @@ import {
   Store,
 } from "lucide-react";
 import "./style.css";
+import DailySales from "./DailySales.jsx";
+import Orders from "./Orders.jsx";
+import "./business.css";
 import { useCustomers, CustomerPanel, LastPrice } from "./CustomerSearch.jsx";
 import { Payments, Receipt } from "./Payments.jsx";
 import { entries } from "./receipts.js";
@@ -98,6 +103,7 @@ function write(k, v) {
 }
 function App() {
   const actions = useActions(money, line);
+  const [reportDate, setReportDate] = state(today);
   const [page, go] = state(0),
     [shop, setShop] = state(() =>
       read("shop", {
@@ -246,8 +252,15 @@ function App() {
             Friends Billing
           </strong>
           <nav>
-            {[ReceiptText, History, Wallet, Settings].map((Icon, index) => {
-              const i = [0, 1, 3, 2][index];
+            {[
+              ReceiptText,
+              ChartColumn,
+              ClipboardList,
+              History,
+              Wallet,
+              Settings,
+            ].map((Icon, index) => {
+              const i = [0, 4, 5, 1, 3, 2][index];
               return (
                 <button
                   key={i}
@@ -255,7 +268,16 @@ function App() {
                   onClick={() => nav(i)}
                 >
                   <Icon />
-                  {["New bill", "History", "Settings", "Payments"][i]}
+                  {
+                    [
+                      "New bill",
+                      "History",
+                      "Settings",
+                      "Payments",
+                      "Sales",
+                      "Orders",
+                    ][i]
+                  }
                 </button>
               );
             })}
@@ -272,7 +294,13 @@ function App() {
             <div className="bar tools">
               <button onClick={() => nav(page)}>
                 <ArrowLeft />
-                {page === 3 ? "Payments" : page ? "History" : "New bill"}
+                {page === 4
+                  ? "Sales"
+                  : page === 3
+                    ? "Payments"
+                    : page
+                      ? "History"
+                      : "New bill"}
               </button>
               <button className="primary" onClick={() => window.print()}>
                 <Printer />
@@ -348,6 +376,20 @@ function App() {
               <center>Thank you for your business!</center>
             </article>
           </>
+        ) : page === 4 ? (
+          <DailySales
+            all={all}
+            money={money}
+            date={reportDate}
+            choose={setReportDate}
+            today={today()}
+            open={(d) => {
+              show(d);
+              window.scrollTo(0, 0);
+            }}
+          />
+        ) : page === 5 ? (
+          <Orders today={today()} money={money} />
         ) : page === 3 ? (
           <Payments
             all={all}

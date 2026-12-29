@@ -58,3 +58,11 @@ The customer card lists previous balances separately from the current bill. Open
 In Settings, enable Show QR on bills. Upload a reusable UPI QR with a payee ID and name to preserve the original payment URI, or enter the verified UPI ID and payee name to request the current balance. Confirm the receiver and save. The setting is stored in this browser and applies to new and reopened bills. QR images are decoded locally. Single-use codes and codes with an embedded payment amount are unsupported.
 
 Verify the destination and amount in your UPI app before sharing. Old bill images can still be scanned. Share the latest bill after part payments. Check the bank credit and use Record payment to record the UPI payment manually. Scanning does not confirm a transaction. Fully paid bills have no QR.
+
+## Daily sales and Orders
+
+Sales defaults to the current Indian date. It adds invoice totals for that date and shows the current settlement status of those invoices. Collected uses payment dates and includes collections on older invoices. Customers are grouped by mobile number, or normalized name without a phone. Anonymous walk-ins count per invoice. Select a status or a day in the seven-day chart to narrow the list.
+
+Orders has its own local records and Friends-Orders.xlsx workbook. Saving a booking or changing its status never posts sales or payments. Enter the total order value including all quantities. Completing a job records the date. Reopen moves it back to Pending. Issue the customer invoice separately and include any advance already received.
+
+Use Create & link once on supported browsers to keep an empty new order file updated. Store it separately from the billing workbook. Sync Excel renews write permission when needed. If the file was externally edited the app stops writing to protect those changes. Download Excel makes a separate backup of all three order sheets. Orders are stored in this browser and do not sync between devices.

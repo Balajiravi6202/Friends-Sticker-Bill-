@@ -1,0 +1,364 @@
+header nav {
+  gap: 3px;
+}
+header nav button {
+  padding: 11px 10px;
+}
+@media (max-width: 1220px) {
+  header .shop {
+    display: none;
+  }
+}
+@media (max-width: 970px) {
+  header .bar {
+    flex-direction: column;
+    height: auto;
+    padding: 12px 0;
+    gap: 10px;
+  }
+  header nav {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    margin: auto;
+    width: 100%;
+  }
+  header nav button {
+    padding: 10px 0;
+    font-size: 13px;
+  }
+}
+@media (max-width: 740px) {
+  header nav {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 3px;
+  }
+  header nav button {
+    flex-direction: row;
+    gap: 5px;
+    font-size: 13px;
+  }
+}
+.biz {
+  padding-bottom: 44px;
+  font-variant-numeric: tabular-nums;
+}
+.biz small {
+  font-size: 13px;
+  line-height: 1.5;
+  color: #586678;
+}
+.bizTitle,
+.between,
+.picker,
+.jobTotals,
+.person summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.bizTitle {
+  margin: 30px 0;
+  flex-wrap: wrap;
+}
+.bizTitle input {
+  margin: 0;
+  width: auto;
+}
+.biz h2 {
+  margin: 0;
+  font-size: 19px;
+}
+.biz .revenue {
+  display: grid;
+  grid-template-columns: 1.15fr 1fr 1fr;
+  background: #112538;
+  color: white;
+  gap: 18px;
+  align-items: center;
+  padding: 26px;
+}
+.revenue > div + div {
+  border-left: 1px solid #435365;
+  padding-left: 22px;
+}
+.revenue strong {
+  font-size: 23px;
+  overflow-wrap: anywhere;
+}
+.revenue > div:first-child strong {
+  color: #7fe3cc;
+  font-size: 15px;
+}
+.revenue h2 {
+  font-size: clamp(25px, 3vw, 40px);
+  margin: 10px 0;
+}
+.revenue small,
+.revenue span {
+  color: #c6d6e2;
+  margin: 5px 0;
+  display: block;
+}
+.counts,
+.jobTotals {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  margin-bottom: 20px;
+}
+.counts button {
+  padding: 20px;
+  align-items: start;
+  flex-direction: column;
+  border-radius: 14px;
+  white-space: normal;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+.counts button span {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.counts button span:before {
+  content: "";
+  height: 9px;
+  width: 9px;
+  border-radius: 50%;
+  background: #008467;
+}
+.counts button:nth-child(2) span:before {
+  background: #e89d22;
+}
+.counts button:last-child span:before {
+  background: #ec5739;
+}
+.counts button[aria-pressed="true"] {
+  border-color: #0a846c;
+  background: #eaf9f4;
+}
+.counts strong {
+  font-size: 28px;
+}
+.counts small {
+  margin: 0;
+  font-weight: 500;
+}
+.biz .columns {
+  display: grid;
+  grid-template-columns: 1.2fr 1fr;
+  gap: 18px;
+  align-items: start;
+}
+.biz .columns > section {
+  min-width: 0;
+}
+.person,
+.job {
+  border-top: 1px solid #e1e8ed;
+  margin-top: 15px;
+  padding-top: 16px;
+  overflow-wrap: anywhere;
+}
+.person summary {
+  font-weight: bold;
+  cursor: pointer;
+}
+.person summary span + span {
+  text-align: right;
+}
+.person summary small {
+  font-weight: 400;
+  margin-top: 5px;
+}
+.person button,
+.dayBar {
+  width: 100%;
+  border: 0;
+  justify-content: space-between;
+  font-size: 13px;
+  white-space: normal;
+}
+.person button {
+  margin-top: 10px;
+  background: #f4f7f9;
+}
+.dayBar {
+  display: grid;
+  grid-template-columns: 54px 1fr minmax(88px, auto);
+  gap: 10px;
+  text-align: left;
+  margin-top: 9px;
+  padding: 10px;
+}
+.dayBar > span:nth-child(2) {
+  height: 10px;
+  background: #e3ebed;
+  border-radius: 10px;
+}
+.dayBar > span:nth-child(2) > span {
+  background: #188a73;
+  display: block;
+  height: 100%;
+  border-radius: 10px;
+}
+.dayBar span:last-child {
+  text-align: right;
+}
+.dayBar[aria-current="date"] {
+  background: #f0f5f5;
+}
+.dayBar[aria-current="date"] > span:nth-child(2) > span {
+  background: #f26543;
+}
+.nothing {
+  display: block;
+  text-align: center;
+  padding: 32px 0;
+  color: #566575;
+}
+.biz .orderExcel {
+  background: #ebf7f3;
+  border-color: #cee7de;
+}
+.orderExcel strong,
+.booking h2 {
+  color: #006551;
+}
+.booking {
+  max-width: 780px;
+  margin: auto;
+}
+.bookGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+  margin: 24px 0;
+}
+.bookGrid .wide {
+  grid-column: 1/-1;
+}
+.remaining {
+  padding: 10px 14px;
+  border-radius: 10px;
+  background: #eef3f7;
+}
+.remaining strong {
+  margin-top: 6px;
+}
+.job .between strong {
+  font-size: 17px;
+}
+.job b {
+  background: #fff0e6;
+  color: #9b4418;
+  white-space: nowrap;
+}
+.job .complete {
+  background: #dcf5e9;
+  color: #056447;
+}
+.jobTotals {
+  margin: 15px 0 0;
+  background: #f5f7fa;
+  border-radius: 12px;
+  padding: 13px;
+}
+.jobTotals small {
+  margin: 0 0 4px;
+}
+.toggleJob {
+  color: white;
+  background: #096e5a;
+}
+.orderNotice {
+  padding: 14px;
+  background: #e2f4ef;
+  border-radius: 12px;
+  margin-bottom: 18px;
+  color: #155845;
+}
+.biz button:disabled {
+  opacity: 0.5;
+}
+@media (max-width: 760px) {
+  .biz .columns {
+    display: block;
+  }
+  .bizTitle {
+    margin: 19px 0;
+  }
+  .biz .revenue {
+    grid-template-columns: 1fr 1fr;
+    gap: 13px;
+    padding: 17px;
+  }
+  .revenue > div:first-child {
+    grid-column: 1/-1;
+    border-bottom: 1px solid #435365;
+    padding-bottom: 10px;
+  }
+  .revenue > div + div {
+    border: none;
+    padding: 0;
+  }
+  .revenue strong {
+    font-size: 18px;
+  }
+  .counts,
+  .jobTotals {
+    gap: 7px;
+  }
+  .counts button {
+    padding: 12px 8px;
+    font-size: 12px;
+    gap: 5px;
+  }
+  .counts strong {
+    font-size: 22px;
+  }
+  .biz small {
+    font-size: 12px;
+  }
+  .counts button span:before {
+    height: 7px;
+    width: 7px;
+  }
+  .picker {
+    width: 100%;
+    gap: 6px;
+  }
+  .picker input {
+    flex: 1;
+    width: 0;
+  }
+  .picker button,
+  .picker input {
+    padding: 10px;
+  }
+  .biz .actions button {
+    padding: 10px;
+    font-size: 13px;
+  }
+  .bookGrid {
+    gap: 12px;
+  }
+  .bookGrid input {
+    padding: 10px;
+    width: 100%;
+    min-width: 0;
+  }
+  .jobTotals strong {
+    font-size: 13px;
+  }
+  .jobTotals {
+    padding: 10px;
+  }
+}
+.orders .counts button:first-child span:before {
+  background: #4664ad;
+}
+.orders .counts button:last-child span:before {
+  background: #008467;
+}

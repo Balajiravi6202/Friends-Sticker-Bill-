@@ -330,7 +330,7 @@ function appended(book, changes, line) {
     type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
   });
 }
-export function linked(handle) {
+export function linked(handle, key = "link") {
   return new Promise((resolve, reject) => {
     const open = indexedDB.open("FriendsBillingExcel", 1);
     open.onupgradeneeded = () => open.result.createObjectStore("files");
@@ -345,10 +345,10 @@ export function linked(handle) {
       try {
         const req =
           handle === undefined
-            ? store.get("link")
+            ? store.get(key)
             : handle === null
-              ? store.delete("link")
-              : store.put(handle, "link");
+              ? store.delete(key)
+              : store.put(handle, key);
         tx.oncomplete = () => {
           db.close();
           resolve(req.result);
