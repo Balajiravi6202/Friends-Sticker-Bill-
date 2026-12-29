@@ -66,3 +66,11 @@ Sales defaults to the current Indian date. It adds invoice totals for that date 
 Orders has its own local records and Friends-Orders.xlsx workbook. Saving a booking or changing its status never posts sales or payments. Enter the total order value including all quantities. Completing a job records the date. Reopen moves it back to Pending. Issue the customer invoice separately and include any advance already received.
 
 Use Create & link once on supported browsers to keep an empty new order file updated. Store it separately from the billing workbook. Sync Excel renews write permission when needed. If the file was externally edited the app stops writing to protect those changes. Download Excel makes a separate backup of all three order sheets. Orders are stored in this browser and do not sync between devices.
+
+## Vercel cloud setup
+
+Private, single-shop installation. Set MONGODB_URI (a dedicated Atlas database user with read/write access to friends_billing) and a strong unique BILLING_PASSWORD of at least 16 characters as sensitive server variables on Production, then redeploy. Use a separate test database for previews. Never commit either value. The owner password is the only login. Sessions expire after 12 hours. With neither variable set, the site retains its browser-only mode. With only one configured, login is blocked.
+
+On the original browser use Backup data before enabling cloud mode. Keep the JSON private. From Import, choose the backup or use the displayed browser data. Verify the counts and choose Import to cloud. Matching IDs keep the existing cloud records. Review overlapping numbers before importing from another device. This does not copy UPI settings, API credentials or local Excel permissions. Confirm the receiving account on the new site before collecting payments.
+
+One shop snapshot uses an atomic version check. This small-shop edition rejects writes over 3.8 MB on Vercel. Refresh to see other devices' changes before editing. If two devices save from the same version the later writer must refresh and retry. Local Excel files remain linked to the browser where permission was granted. Use Sync now there after another device makes changes.

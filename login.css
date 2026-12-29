@@ -1,0 +1,93 @@
+.syncbar {
+  background: #122438;
+  color: white;
+  font-size: 13px;
+}
+.syncbar > div,
+.syncbar span {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.syncbar span {
+  margin-right: auto;
+  color: #c0f7eb;
+}
+.syncbar button {
+  font-size: 13px;
+  padding: 10px 6px;
+  color: white;
+  background: transparent;
+  border: 0;
+}
+.syncbar button:hover {
+  background: #254860;
+}
+.signin,
+.syncOverlay {
+  display: grid;
+  place-items: center;
+  min-height: 100dvh;
+  padding: 20px;
+  background: #edf3f5;
+}
+.signin section,
+.syncOverlay section {
+  width: min(100%, 420px);
+  padding: 28px;
+  margin: 0;
+}
+.signin strong {
+  font-size: 21px;
+  margin-bottom: 34px;
+}
+.signin p {
+  line-height: 1.5;
+  color: #516275;
+}
+.signin button {
+  width: 100%;
+  margin-top: 22px;
+}
+.signin [role="alert"] {
+  color: #b33c18;
+}
+.syncOverlay {
+  position: fixed;
+  inset: 0;
+  background: #12243899;
+  z-index: 500;
+  overflow: auto;
+}
+.syncOverlay small {
+  font-size: 14px;
+  line-height: 1.5;
+  margin-bottom: 18px;
+}
+@media (max-width: 560px) {
+  .syncbar button svg {
+    display: none;
+  }
+  .syncbar > div {
+    gap: 2px;
+  }
+  .syncbar span,
+  .syncbar button {
+    font-size: 12px;
+  }
+  .syncbar span {
+    gap: 4px;
+  }
+}
+@media print {
+  .syncbar,
+  .syncOverlay {
+    display: none;
+  }
+}
+.syncbar a {
+  color: white;
+  font-weight: 600;
+  font-size: 12px;
+  padding: 8px 4px;
+}

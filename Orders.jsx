@@ -1,3 +1,4 @@
+import { get, put } from "./cloud.js";
 import React, { useEffect, useState } from "react";
 import {
   ClipboardList,
@@ -53,7 +54,7 @@ function sheet(orders) {
     Completed: [header, ...rows.filter((r) => r[11])],
   });
 }
-const read = () => JSON.parse(localStorage.getItem(storage) || "[]");
+const read = () => get(storage, []);
 async function writeFile(handle, blob, prior) {
   const file = await handle.getFile();
   if (prior) {
@@ -169,7 +170,7 @@ export default function Orders({ today, money }) {
       lock(false);
     }
   }
-  function commit(o) {
+  async function commit(o) {
     if (busy) return;
     const current = read();
     if (JSON.stringify(current) !== JSON.stringify(orders)) {
@@ -185,9 +186,14 @@ export default function Orders({ today, money }) {
           ...orders,
         ];
     try {
-      localStorage.setItem(storage, JSON.stringify(next));
+      lock(true);
+      if (!(await put(storage, next))) {
+        lock(false);
+        return;
+      }
     } catch {
-      say("Storage full. Order not saved.");
+      lock(false);
+      say("Order not saved.");
       return;
     }
     setOrders(next);
@@ -198,9 +204,7 @@ export default function Orders({ today, money }) {
     say("Order saved · Updating Excel…");
     syncOrders(() => updateFile(read()))
       .then(say)
-      .catch((e) =>
-        say("Order saved locally. Excel sync incomplete. " + e.message),
-      )
+      .catch((e) => say("Order saved. Excel sync incomplete. " + e.message))
       .finally(() => lock(false));
   }
   function field(label, k, type = "text", props = {}) {
@@ -355,7 +359,7 @@ export default function Orders({ today, money }) {
               Separate order workbook · All orders, Pending and Completed.{" "}
               {connected
                 ? "Saved orders update this file."
-                : "Stored in this browser. Download a copy for backup."}
+                : "Excel copy on this browser. Download a copy for backup."}
             </small>
             <div className="actions">
               {connected ? (

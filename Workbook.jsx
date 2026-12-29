@@ -1,3 +1,4 @@
+import { get } from "./cloud.js";
 import React, { useState, useEffect, useRef } from "react";
 import { archive, excel, downloadExcel } from "./excel.js";
 import { linked, sync, merge, readBook } from "./ledger.js";
@@ -28,10 +29,7 @@ export default function Workbook({ all, line, onMerge }) {
       .finally(() => lock(false));
   }, []);
   function check() {
-    if (
-      JSON.stringify(JSON.parse(localStorage.getItem("bills") || "[]")) !==
-      JSON.stringify(all)
-    )
+    if (JSON.stringify(get("bills", [])) !== JSON.stringify(all))
       throw Error("Another tab saved a bill. Refresh first.");
   }
   async function task(fn) {
@@ -54,7 +52,8 @@ export default function Workbook({ all, line, onMerge }) {
   }
   async function mergeHistory(history) {
     check();
-    if (!onMerge(history)) throw Error("Unable to update this browser.");
+    if (!(await onMerge(history)))
+      throw Error("Unable to update this browser.");
     await archive(excel(history, line));
   }
   async function connect(h) {

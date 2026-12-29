@@ -85,22 +85,8 @@ const services = [
   ["Vinyl print", PanelTop],
   ["LED board", Lightbulb],
 ];
-const read = (k, d) => {
-  try {
-    return JSON.parse(localStorage.getItem(k)) ?? d;
-  } catch {
-    return d;
-  }
-};
-function write(k, v) {
-  try {
-    localStorage.setItem(k, JSON.stringify(v));
-    return true;
-  } catch {
-    alert("Storage unavailable. Changes could not be saved.");
-    return false;
-  }
-}
+import Login from "./Login.jsx";
+import { get as read, put as write } from "./cloud.js";
 function App() {
   const actions = useActions(money, line);
   const [reportDate, setReportDate] = state(today);
@@ -147,7 +133,7 @@ function App() {
   function add(name = "", unit) {
     change({ items: [...b.items, row(name, unit)] });
   }
-  function save(e) {
+  async function save(e) {
     e.preventDefault();
     if (!b.items.length || b.items.some((r) => !r.name.trim() || !line(r)))
       return alert("Add an item with a name and a positive amount.");
@@ -160,7 +146,7 @@ function App() {
       return alert("Enter a valid Indian WhatsApp number.");
     let doc = { ...b, shop, num, sub, taxAmt, total, due },
       next = [doc, ...all];
-    if (write("bills", next)) {
+    if (await write("bills", next)) {
       set(next);
       actions.saved(doc, next);
       show(doc);
@@ -168,11 +154,11 @@ function App() {
       window.scrollTo(0, 0);
     }
   }
-  function postPayment(doc) {
+  async function postPayment(doc) {
     if (JSON.stringify(read("bills", [])) !== JSON.stringify(all))
       return alert("Bills changed. Refresh before recording a payment.");
     const next = all.map((d) => (d.num === doc.num ? doc : d));
-    if (write("bills", next)) {
+    if (await write("bills", next)) {
       set(next);
       show(doc);
       actions.saved(doc, next);
@@ -402,12 +388,12 @@ function App() {
           />
         ) : page === 2 ? (
           <form
-            onSubmit={(e) => {
+            onSubmit={async (e) => {
               e.preventDefault();
               let s = saveReceiver(Object.fromEntries(new FormData(e.target)));
               if (!s) return;
-              if (write("shop", s)) {
-                setShop(s);
+              if (await write("shop", s.shop, { upiReceiver: s.receiver })) {
+                setShop(s.shop);
                 nav(0);
               }
             }}
@@ -445,8 +431,8 @@ function App() {
             <Workbook
               all={all}
               line={line}
-              onMerge={(history) => {
-                if (!write("bills", history)) return false;
+              onMerge={async (history) => {
+                if (!(await write("bills", history))) return false;
                 set(history);
                 search("");
                 return true;
@@ -484,7 +470,7 @@ function App() {
                   ? all.length +
                     (all.length === 1 ? " bill" : " bills") +
                     " in History"
-                  : "No bills saved on this browser yet."}
+                  : "No bills saved yet."}
               </small>
             </section>
           </>
@@ -732,4 +718,8 @@ function App() {
     </>
   );
 }
-createRoot(document.querySelector("#root")).render(<App />);
+createRoot(document.querySelector("#root")).render(
+  <Login>
+    <App />
+  </Login>,
+);

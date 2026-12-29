@@ -102,7 +102,7 @@ export function useActions(money, line) {
         .catch((e) =>
           msg(
             "excel",
-            "Bill saved locally. Excel sync incomplete. " +
+            "Bill saved. Excel sync incomplete. " +
               e.message +
               " Open History to sync.",
           ),

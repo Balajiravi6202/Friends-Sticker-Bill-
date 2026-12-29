@@ -1,3 +1,4 @@
+import { get } from "./cloud.js";
 import React, { useState } from "react";
 import qrCode from "qrcode-generator";
 import jsQR from "jsqr";
@@ -15,10 +16,7 @@ const shopCode =
   "upi://pay?pa=9566456992@okbizaxis&pn=Friends%20Stickers&mc=5198&aid=uGICAgID92fexBQ&ver=01&mode=01&tr=BCR2DN6TYXZ5LHZ6";
 function read() {
   try {
-    const saved = localStorage.getItem("upiReceiver");
-    return saved === null
-      ? { ...decode(shopCode), enabled: true }
-      : JSON.parse(saved) || {};
+    return get("upiReceiver", { ...decode(shopCode), enabled: true });
   } catch {
     return {};
   }
@@ -134,8 +132,8 @@ export function UpiSettings() {
         GPay / UPI QR
       </strong>
       <small>
-        Display a payment QR on unpaid invoices in this browser. Check your bank
-        before recording payment.
+        Display a payment QR on unpaid invoices in your invoices. Check your
+        bank before recording payment.
       </small>
       <label className="opt">
         <input
@@ -226,15 +224,7 @@ export function saveReceiver(s) {
     alert("Verify the UPI ID and payee name.");
     return null;
   }
-  try {
-    if (qrEnabled) localStorage.setItem("upiReceiver", JSON.stringify(p));
-    else
-      localStorage.setItem("upiReceiver", JSON.stringify({ enabled: false }));
-  } catch {
-    alert("Could not save QR settings.");
-    return null;
-  }
-  return shop;
+  return { shop, receiver: qrEnabled ? p : { enabled: false } };
 }
 export function PrintQR({ bill, money }) {
   const p = paymentQR(bill);
