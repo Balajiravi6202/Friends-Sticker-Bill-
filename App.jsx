@@ -1,3 +1,5 @@
+import MobileField from "./MobileField.jsx";
+import { mobile, mobileHint } from "./mobile.js";
 import { UpiSettings, saveReceiver, PrintQR } from "./Upi.jsx";
 import { useActions } from "./workflows.jsx";
 import Workbook from "./Workbook.jsx";
@@ -142,9 +144,11 @@ function App() {
     if (JSON.stringify(read("bills", [])) !== JSON.stringify(all))
       return alert("Bills changed in another tab. Refresh before saving.");
     if (actions.busy) return;
+    const phone = mobile(b.phone);
+    if (!phone) return alert(mobileHint);
     if (!actions.validate(b))
       return alert("Enter a valid Indian WhatsApp number.");
-    let doc = { ...b, shop, num, sub, taxAmt, total, due },
+    let doc = { ...b, phone, shop, num, sub, taxAmt, total, due },
       next = [doc, ...all];
     if (await write("bills", next)) {
       set(next);
@@ -497,14 +501,10 @@ function App() {
                     Customer details
                   </h2>
                   <div className="pair customerInputs">
-                    {field(
-                      "Phone number",
-                      "phone",
-                      "Mobile number",
-                      "tel",
-                      null,
-                      { autoComplete: "off" },
-                    )}
+                    <MobileField
+                      value={b.phone}
+                      onChange={(value) => customers.input("phone", value)}
+                    />
                     {field(
                       "Customer name",
                       "name",

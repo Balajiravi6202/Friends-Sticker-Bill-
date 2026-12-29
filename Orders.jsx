@@ -1,3 +1,5 @@
+import MobileField from "./MobileField.jsx";
+import { mobile, mobileHint } from "./mobile.js";
 import { get, put } from "./cloud.js";
 import React, { useEffect, useState } from "react";
 import {
@@ -253,12 +255,15 @@ export default function Orders({ today, money }) {
           <form
             onSubmit={(e) => {
               e.preventDefault();
+              const phone = mobile(draft.phone);
+              if (!phone) return say(mobileHint);
               if (!draft.name.trim() || !draft.work.trim())
                 return say("Enter a customer and work description.");
               if (+draft.advance > +draft.amount)
                 return say("Advance exceeds the order value.");
               commit({
                 ...draft,
+                phone,
                 name: draft.name.trim(),
                 work: draft.work.trim(),
                 qty: +draft.qty,
@@ -272,7 +277,10 @@ export default function Orders({ today, money }) {
                 required: true,
                 maxLength: 100,
               })}
-              {field("Phone number", "phone", "tel", { maxLength: 24 })}
+              <MobileField
+                value={draft.phone}
+                onChange={(phone) => set({ ...draft, phone })}
+              />
               {field("Booking date", "date", "date", {
                 required: true,
                 max: draft.done || today,
