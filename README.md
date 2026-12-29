@@ -46,3 +46,9 @@ Create & link once is for a new file. On browsers without file write support, Im
 Payments shows outstanding balances, receipts by payment date, and open invoices at least 30 days old. The age is measured from the invoice date. Choose a bill, select Record payment and enter money already received by cash, UPI or card. This records a receipt and updates the invoice. It does not charge the customer or automatically resend the invoice. Use the image preview to share the updated balance manually.
 
 Payment CSV exports the complete receipt log. Older workbooks without receipt dates treat the previously received amount as a payment on the invoice date. The next Excel update adds a Payment history column to Bills. Sync accepts extensions to a matching history and rejects conflicting payment sequences.
+
+## Smart customer search
+
+In New bill, type at least three digits of a saved Indian mobile number or two characters of a customer name. Select a suggestion to fill both fields. An exact mobile match fills an empty name when the number belongs to one saved name. Shared numbers show separate choices. Matching uses this browser's bill history, including invoices imported from Excel.
+
+The customer card lists previous balances separately from the current bill. Open an unpaid invoice to record money received, then return to the draft. Use rate copies the latest price for the same item description and pricing unit. Piece rates and square-foot rates stay separate.

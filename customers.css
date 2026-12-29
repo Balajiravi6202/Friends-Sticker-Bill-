@@ -1,0 +1,121 @@
+.customerCard,
+.customerList {
+  margin-top: 16px;
+  border: 1px solid #cfe6e1;
+  border-radius: 13px;
+  padding: 16px;
+  background: #f6fbfa;
+  font-size: 14px;
+}
+.customerTop,
+.customerCard button,
+.customerList button,
+.lastRate,
+.pastRates > div,
+.customerDue {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.customerTop,
+.customerList small,
+.customerClear {
+  color: #006652;
+}
+.customerCard button,
+.customerList button {
+  background: transparent;
+  width: 100%;
+  border: 0;
+  white-space: normal;
+  text-align: left;
+  overflow-wrap: anywhere;
+  padding: 10px 0;
+  color: #203548;
+  font-size: 13px;
+}
+.customerCard button span,
+.customerList button span + span {
+  margin-left: auto;
+}
+.customerCard button svg,
+.customerList button svg {
+  color: #087866;
+  width: 16px;
+}
+.customerCard summary {
+  cursor: pointer;
+  font-size: 13px;
+  color: #24535a;
+  font-weight: 600;
+  padding: 6px 0;
+}
+.customerDue,
+.customerClear {
+  margin: 12px 0 6px;
+  padding: 11px 12px;
+  border-radius: 8px;
+  font-weight: 600;
+}
+.customerDue {
+  color: #8d380e;
+  background: #ffead8;
+  justify-content: flex-start;
+  flex-wrap: wrap;
+}
+.customerDue strong {
+  margin-left: auto;
+}
+.customerClear {
+  background: #dff4ed;
+}
+.pastRates {
+  max-height: 200px;
+  overflow: auto;
+}
+.pastRates > div {
+  border-top: 1px solid #d8e6e4;
+  padding: 10px 1px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.pastRates span:last-child {
+  text-align: right;
+  flex-shrink: 0;
+}
+.pastRates small,
+.lastRate small {
+  margin-top: 3px;
+  font-weight: 400;
+}
+.lastRate {
+  padding: 10px 12px;
+  background: #eaf6f4;
+  border-radius: 9px;
+  color: #14584a;
+  margin: 12px 0;
+  font-weight: 600;
+}
+.lastRate button {
+  color: #006652;
+  border: 1px solid #a1d2c6;
+  padding: 9px 12px;
+}
+@media (max-width: 540px) {
+  .customerInputs {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+  .customerCard,
+  .customerList {
+    padding: 12px;
+  }
+  .pastRates > div,
+  .customerDue,
+  .customerTop,
+  .lastRate {
+    font-size: 13px;
+  }
+}

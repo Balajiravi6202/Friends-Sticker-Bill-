@@ -29,6 +29,7 @@ import {
   Store,
 } from "lucide-react";
 import "./style.css";
+import { useCustomers, CustomerPanel, LastPrice } from "./CustomerSearch.jsx";
 import { Payments, Receipt } from "./Payments.jsx";
 import { entries } from "./receipts.js";
 const money = (n) =>
@@ -110,6 +111,7 @@ function App() {
     [q, search] = state("");
   const change = (o) => edit({ ...b, ...o }),
     num = nextNumber(all);
+  const customers = useCustomers(all, b, change);
   const { sub, taxAmt, total, due } = totals(b);
   function field(label, key, ph = "", type = "text", i = null, extra = {}) {
     let obj = i === null ? b : b.items[i];
@@ -124,7 +126,8 @@ function App() {
           {...extra}
           onChange={(e) => {
             let v = { [key]: e.target.value };
-            if (key === "phone") v.consent = false;
+            if (i === null && (key === "name" || key === "phone"))
+              return customers.input(key, e.target.value);
             i === null ? change(v) : update(i, v);
           }}
         />
@@ -456,10 +459,32 @@ function App() {
                     <UserRound />
                     Customer details
                   </h2>
-                  <div className="pair">
-                    {field("Customer name", "name", "Walk-in customer")}
-                    {field("Phone number", "phone", "Mobile number", "tel")}
+                  <div className="pair customerInputs">
+                    {field(
+                      "Phone number",
+                      "phone",
+                      "Mobile number",
+                      "tel",
+                      null,
+                      { autoComplete: "off" },
+                    )}
+                    {field(
+                      "Customer name",
+                      "name",
+                      "Walk-in customer",
+                      "text",
+                      null,
+                      { autoComplete: "off" },
+                    )}
                   </div>
+                  <CustomerPanel
+                    lookup={customers}
+                    money={money}
+                    open={(d) => {
+                      show(d);
+                      window.scrollTo(0, 0);
+                    }}
+                  />
                   {actions.option(b, change)}
                 </section>
                 <section>
@@ -528,6 +553,12 @@ function App() {
                           <Trash2 />
                         </button>
                       </div>
+                      <LastPrice
+                        person={customers.current}
+                        item={r}
+                        money={money}
+                        apply={(rate) => update(i, { rate })}
+                      />
                       {r.unit !== "Piece" && (
                         <div className="pair">
                           {["w", "h"].map((k, j) => (
