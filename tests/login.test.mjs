@@ -1,43 +1,17 @@
+import { database } from "./database.mjs";
 import { test } from "node:test";
 import { strict as assert } from "node:assert";
 import { randomUUID } from "node:crypto";
 import { makeHandler } from "../api/cloud.js";
 test("owner email, password, session, version checks and sign out", async () => {
-  const docs = new Map();
-  const handler = makeHandler(async () => ({
-    findOneAndUpdate(q, u) {
-      let d = docs.get(q._id) || { _id: q._id, ...u.$setOnInsert };
-      if (u.$inc) d.count = (d.count || 0) + 1;
-      docs.set(q._id, d);
-      return d;
-    },
-    findOne(q) {
-      const d = docs.get(q._id);
-      return d && (!q.owner || (q.owner === d.owner && d.expires > new Date()))
-        ? d
-        : null;
-    },
-    insertOne(d) {
-      docs.set(d._id, d);
-    },
-    deleteMany() {},
-    deleteOne(q) {
-      docs.delete(q._id);
-    },
-    updateOne(q, u) {
-      const d = docs.get(q._id);
-      if (d?.version !== q.version) return { matchedCount: 0 };
-      Object.assign(d, u.$set);
-      d.version++;
-      return { matchedCount: 1 };
-    },
-  }));
+  const db = database();
+  const handler = makeHandler(async () => db);
   async function call(body, cookie = "") {
     const headers = {};
     return handler(
       {
         body,
-        headers: { cookie, "x-friends": "1" },
+        headers: { cookie, "x-friends-format": "2", "x-friends": "1" },
         method: body ? "POST" : "GET",
       },
       {
@@ -88,7 +62,7 @@ test("owner email, password, session, version checks and sign out", async () => 
   assert.equal(first.status, 200);
   const second = await call(login);
   const body = {
-    action: "save",
+    action: "patch",
     version: 0,
     data: { bills: [{ num: "INV-0001" }], orders: [{ id: "ORD-0001" }] },
   };

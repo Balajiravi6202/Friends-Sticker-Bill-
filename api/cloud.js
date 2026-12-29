@@ -1,3 +1,4 @@
+import { records } from "../records.js";
 import { MongoClient } from "mongodb";
 import { randomBytes, timingSafeEqual, createHash } from "node:crypto";
 let pool;
@@ -24,7 +25,7 @@ const cookie = (value, age) =>
   value +
   "; Path=/; Secure; HttpOnly; SameSite=Strict; Max-Age=" +
   age;
-const projection = { projection: { version: 1 } };
+
 export function makeHandler(getDB) {
   return async function cloud(req, res) {
     res.setHeader("Cache-Control", "private, no-store");
@@ -45,7 +46,8 @@ export function makeHandler(getDB) {
       issues.push("Set BILLING_PASSWORD to at least 16 characters.");
     if (issues.length)
       return reply(503, {
-        error: "Vercel Production setup: " + issues.join(" ") + " Then redeploy.",
+        error:
+          "Vercel Production setup: " + issues.join(" ") + " Then redeploy.",
       });
     if (
       req.headers["x-friends"] !== "1" ||
@@ -117,48 +119,13 @@ export function makeHandler(getDB) {
         }))
       )
         return reply(401, { mode: "login" });
-      const id = { _id: "shop" };
-      if (action === "save") {
-        const { version, data } = req.body;
-        if (
-          !Number.isSafeInteger(version) ||
-          !data ||
-          !Array.isArray(data.bills) ||
-          !Array.isArray(data.orders)
-        )
-          return reply(400, { error: "Invalid data." });
-        if (Buffer.byteLength(JSON.stringify(data)) > 3800000)
-          return reply(413, {
-            error: "Storage limit reached. Export a backup before continuing.",
-          });
-        const result = await db.updateOne(
-          { ...id, version },
-          { $set: { data, updated: new Date() }, $inc: { version: 1 } },
-        );
-        if (result.matchedCount !== 1)
-          return reply(409, {
-            error:
-              "Another device saved changes. Refresh and check the latest records before trying again.",
-          });
-        return reply(200, { version: version + 1 });
-      }
-      if (action !== "login" && req.method !== "GET")
-        return reply(405, { error: "Unsupported method." });
-      if (req.query?.check === "1") {
-        const row = await db.findOne(id, projection);
-        return reply(200, { version: row?.version || 0 });
-      }
-      const row = await db.findOneAndUpdate(
-        id,
-        { $setOnInsert: { version: 0, data: { bills: [], orders: [] } } },
-        { upsert: true, returnDocument: "after" },
-      );
-      return reply(200, {
-        mode: "cloud",
-        data: row.data,
-        version: row.version,
-      });
-    } catch {
+      return reply(200, await records(db, req, action));
+    } catch (e) {
+      if (e.publicStatus) return reply(e.publicStatus, { error: e.message });
+      if (e.code === 8000 && /quota|space limit/i.test(e.message))
+        return reply(507, {
+          error: "Database storage is full. Check Atlas before saving.",
+        });
       return reply(503, {
         error: "Cloud unavailable. Check the database connection and retry.",
       });

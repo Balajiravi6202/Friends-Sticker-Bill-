@@ -1,3 +1,4 @@
+import { transfer } from "./transfer.js";
 export const ordersKey = "friends.orders.v1";
 const field = (k) => (k === ordersKey ? "orders" : k);
 export const local = (k, d) =>
@@ -11,11 +12,18 @@ export const get = (k, d) =>
 export function activate(s) {
   snapshot = s?.mode === "cloud" ? s : null;
 }
-export async function request(body, check = false) {
-  const r = await fetch("/api/cloud" + (check ? "?check=1" : ""), {
+export const hasMeter = () => snapshot?.format === 2;
+export const usage = () => send(null, "?check=storage");
+export async function request(body, check = false, base = snapshot) {
+  if (check) return send(null, "?check=1");
+  return transfer(send, body, base);
+}
+async function send(body, query = "") {
+  const r = await fetch("/api/cloud" + query, {
     cache: "no-store",
     headers: {
       "X-Friends": "1",
+      "X-Friends-Format": "2",
       ...(body ? { "Content-Type": "application/json" } : {}),
     },
     ...(body ? { method: "POST", body: JSON.stringify(body) } : {}),
@@ -25,7 +33,10 @@ export async function request(body, check = false) {
     window.dispatchEvent(new Event("locked"));
     return { mode: "login" };
   }
-  if (!r.ok) throw Object.assign(Error(result.error || "Cloud request failed."), { status: r.status });
+  if (!r.ok)
+    throw Object.assign(Error(result.error || "Cloud request failed."), {
+      status: r.status,
+    });
   return result;
 }
 export async function persist(changes) {
@@ -47,11 +58,11 @@ export async function persist(changes) {
     const r = await request({ action: "save", version: old.version, data });
     if (
       !Number.isInteger(r.version) ||
-      r.version !== old.version + 1 ||
+      r.version !== old.version + (r.committed || 1) ||
       snapshot !== old
     )
       throw Error("Save not confirmed. Refresh to check your records.");
-    activate({ mode: "cloud", data, version: r.version });
+    activate({ ...old, data, version: r.version });
   } finally {
     writing = false;
   }

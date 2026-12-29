@@ -5,6 +5,7 @@ import {
   IndianRupee,
   CalendarDays,
 } from "lucide-react";
+import Storage from "./Storage.jsx";
 import { entries } from "./receipts.js";
 import { phone } from "./BillImage.jsx";
 
@@ -121,6 +122,7 @@ export default function DailySales({ all, date, choose, today, money, open }) {
           </small>
         </div>
       </section>
+      <Storage />
       <div className="counts">
         {["Fully paid", "Part paid", "Unpaid"].map((label, i) => {
           const group = people.filter((c) => c.status === label);

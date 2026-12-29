@@ -65,7 +65,7 @@ Sales defaults to the current Indian date. It adds invoice totals for that date 
 
 Orders has its own local records and Friends-Orders.xlsx workbook. Saving a booking or changing its status never posts sales or payments. Enter the total order value including all quantities. Completing a job records the date. Reopen moves it back to Pending. Issue the customer invoice separately and include any advance already received.
 
-Use Create & link once on supported browsers to keep an empty new order file updated. Store it separately from the billing workbook. Sync Excel renews write permission when needed. If the file was externally edited the app stops writing to protect those changes. Download Excel makes a separate backup of all three order sheets. Orders are stored in this browser and do not sync between devices.
+Use Create & link once on supported browsers to keep an empty new order file updated. Store it separately from the billing workbook. Sync Excel renews write permission when needed. If the file was externally edited the app stops writing to protect those changes. Download Excel makes a separate backup of all three order sheets. Orders sync through the owner account in cloud mode. Excel file permissions stay on the original browser.
 
 ## Vercel cloud setup
 
@@ -73,4 +73,12 @@ Private, single-shop installation. Set MONGODB_URI (a dedicated Atlas database u
 
 On the original browser use Backup data before enabling cloud mode. Keep the JSON private. Sign in on the original Vercel URL with the same browser profile. The app automatically merges missing bills and orders and fills missing shop details before opening the dashboard. Originals remain in browser storage. Repeat on each browser that has unique local data. Import is only needed for a separate JSON backup. Matching IDs keep the existing cloud records. Review overlapping numbers before importing from another device. This does not copy UPI settings, API credentials or local Excel permissions. Confirm the receiving account on the new site before collecting payments.
 
-One shop snapshot uses an atomic version check. This small-shop edition rejects writes over 3.8 MB on Vercel. Refresh to see other devices' changes before editing. If two devices save from the same version the later writer must refresh and retry. Local Excel files remain linked to the browser where permission was granted. Use Sync now there after another device makes changes.
+## Cloud records and storage
+
+The first authenticated load upgrades an older shop snapshot inside a MongoDB transaction. The original snapshot stays in the records collection as backup:v1. Each invoice and order has its own document. Customer documents use a normalized phone and name, so shared numbers can have multiple names. Invoice and order details retain their original customer fields. Use an Atlas deployment with transactions. Avoid reverting the backend to the single-document version after upgrade.
+
+The app reads history in pages of up to 1,000 rows and sends only changes. Each write batch is version checked and atomic. Large imports use multiple batches. If interrupted, refresh and retry to merge missing records. Individual rows must still fit a request. All pages are assembled in browser memory, so large histories can take time or exhaust memory on older phones.
+
+Sales shows billing database data and index sizes against the 512 MB free plan, with a warning at 80%. This estimate includes the legacy backup and excludes other databases. Check Atlas for the cluster quota. If database stats are unavailable, the app shows a retry instead of an invented balance.
+
+ Refresh to see other devices' changes before editing. If two devices save from the same version the later writer must refresh and retry. Local Excel files remain linked to the browser where permission was granted. Use Sync now there after another device makes changes.

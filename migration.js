@@ -72,9 +72,9 @@ export async function migrate(state, readBrowser, request) {
       return { state, notice: notes.join(" ") };
     const data = combine(state.data, plan);
     try {
-      const saved = await request({ action: "save", version: state.version, data });
+      const saved = await request({ action: "save", version: state.version, data }, false, state);
       if (saved.mode === "login") return { state: saved };
-      if (saved.version !== state.version + 1) throw Error("Save not confirmed.");
+      if (saved.version !== state.version + (saved.committed || 1)) throw Error("Save not confirmed.");
       notes.unshift("Synced from this browser: " + addBills.length + " bills, " +
         addOrders.length + " orders" + (shop ? " and shop details" : "") + ".");
       return { state: { ...state, data, version: saved.version }, notice: notes.join(" ") };

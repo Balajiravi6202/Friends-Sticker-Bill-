@@ -1,0 +1,40 @@
+.biz .dbUsage {
+  display: grid;
+  gap: 9px;
+  background: white;
+  border: 1px solid #dce5ea;
+  border-radius: 16px;
+  margin: 16px 0;
+  padding: 16px 20px;
+  font-size: 14px;
+  color: #122438;
+}
+.dbUsage > div {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+.dbUsage span {
+  margin-left: auto;
+  color: #45576b;
+}
+.dbUsage progress {
+  width: 100%;
+  height: 10px;
+  accent-color: #007b68;
+}
+.dbUsage:has([role="alert"]) progress {
+  accent-color: #b54a0a;
+}
+.dbUsage small {
+  color: #516375;
+  line-height: 1.5;
+}
+.dbUsage p[role="alert"] {
+  border-radius: 8px;
+  background: #fff2db;
+  padding: 10px;
+  color: #883605;
+  margin: 0;
+}
