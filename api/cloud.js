@@ -17,6 +17,7 @@ async function database(uri) {
 }
 const digest = (s) => createHash("sha256").update(s).digest();
 const key = (s) => digest(s).toString("hex");
+const normalize = (v) => (typeof v === "string" ? v.trim().toLowerCase() : "");
 const ttl = 12 * 3600;
 const cookie = (value, age) =>
   "__Host-friends=" +
@@ -29,17 +30,28 @@ export function makeHandler(getDB) {
     res.setHeader("Cache-Control", "private, no-store");
     const reply = (c, obj) => res.status(c).json(obj);
     const uri = process.env.MONGODB_URI,
-      password = process.env.BILLING_PASSWORD;
-    if (!uri && !password) return reply(200, { mode: "local" });
-    if (!uri || !password || password.length < 16)
+      password = process.env.BILLING_PASSWORD,
+      email = normalize(process.env.BILLING_EMAIL);
+    if (!uri && !password && !email) {
+      return req.method === "GET"
+        ? reply(200, { mode: "local" })
+        : reply(503, { error: "Cloud login is not configured." });
+    }
+    if (
+      !uri ||
+      !password ||
+      password.length < 16 ||
+      !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)
+    )
       return reply(503, {
         error:
-          "Incomplete cloud settings. Check MongoDB and the owner password.",
+          "Cloud setup incomplete. Check MongoDB, owner email and password in Vercel.",
       });
     if (
       req.headers["x-friends"] !== "1" ||
       (req.headers.origin &&
-        new URL(req.headers.origin).host !== req.headers.host)
+        req.headers.origin !== "https://" + req.headers.host &&
+        req.headers.origin !== "http://" + req.headers.host)
     )
       return reply(403, { error: "Open the billing site directly." });
     const token = (req.headers.cookie || "").match(
@@ -77,23 +89,30 @@ export function makeHandler(getDB) {
           return reply(429, {
             error: "Too many attempts. Try again in 10 minutes.",
           });
-        if (
-          typeof req.body.password !== "string" ||
-          !timingSafeEqual(digest(req.body.password), digest(password))
-        )
-          return reply(401, { error: "Incorrect owner password." });
+        const emailOk = timingSafeEqual(
+          digest(normalize(req.body.email)),
+          digest(email),
+        );
+        const passOk = timingSafeEqual(
+          digest(
+            typeof req.body.password === "string" ? req.body.password : "",
+          ),
+          digest(password),
+        );
+        if (!emailOk || !passOk)
+          return reply(401, { error: "Incorrect email or password." });
         const value = randomBytes(32).toString("hex");
         await db.deleteMany({ expires: { $lt: new Date() } });
         await db.insertOne({
           _id: "session:" + key(value),
           expires: new Date(Date.now() + ttl * 1000),
-          owner: key(password + value),
+          owner: key(JSON.stringify([email, password, value])),
         });
         res.setHeader("Set-Cookie", cookie(value, ttl));
       } else if (
         !(await db.findOne({
           _id: sid,
-          owner: key(password + token),
+          owner: key(JSON.stringify([email, password, token])),
           expires: { $gt: new Date() },
         }))
       )

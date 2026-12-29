@@ -1,6 +1,8 @@
 import React, { useState, useEffect } from "react";
 import {
   Layers,
+  Eye,
+  EyeOff,
   Cloud,
   CloudOff,
   LogOut,
@@ -29,6 +31,7 @@ function exportLocal() {
   setTimeout(() => URL.revokeObjectURL(a.href), 60000);
 }
 export default function Login({ children }) {
+  const [visible, toggle] = useState(false);
   const [site, privateSite] = useState(false);
   const [mode, set] = useState("loading"),
     [err, say] = useState(""),
@@ -38,6 +41,7 @@ export default function Login({ children }) {
     [generation, renew] = useState(0);
   function close() {
     activate(null);
+    toggle(false);
     set("login");
     mark(false);
     show(null);
@@ -197,28 +201,53 @@ export default function Login({ children }) {
                 e.preventDefault();
                 load({
                   action: "login",
+                  email: e.target.elements.email.value,
                   password: e.target.elements.password.value,
                 });
               }}
             >
-              <h1>Owner login</h1>
-              <p>Open your shop records on this device.</p>
+              <h1>Owner sign in</h1>
+              <p>Access your invoices, orders and payments.</p>
               <label>
-                Owner password
+                Email address
                 <input
+                  type="email"
+                  name="email"
+                  required
+                  autoCapitalize="none"
+                  autoCorrect="off"
+                  autoComplete="username"
+                  placeholder="you@example.com"
+                />
+              </label>
+              <label htmlFor="owner-password">Password</label>
+              <div className="pass">
+                <input
+                  id="owner-password"
                   autoComplete="current-password"
-                  type="password"
+                  type={visible ? "text" : "password"}
                   name="password"
                   required
                 />
-              </label>
+                <button
+                  className="reveal"
+                  type="button"
+                  aria-label={visible ? "Hide password" : "Show password"}
+                  onClick={() => toggle(!visible)}
+                >
+                  {visible ? <EyeOff /> : <Eye />}
+                </button>
+              </div>
               <button className="primary" disabled={busy}>
                 <LockKeyhole />
-                Sign in
+                {busy ? "Signing in…" : "Sign in"}
               </button>
             </form>
           )}
           {err && <p role="alert">{err}</p>}
+          {mode === "error" && (
+            <button onClick={exportLocal}>Back up browser records</button>
+          )}
         </section>
       </main>
     );
@@ -230,7 +259,7 @@ export default function Login({ children }) {
             <>
               <span>
                 <CloudOff />
-                Only this browser
+                Local · No cloud sync
               </span>
               <button onClick={exportLocal}>Backup data</button>
             </>

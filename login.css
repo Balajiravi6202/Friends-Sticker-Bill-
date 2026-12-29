@@ -91,3 +91,36 @@
   font-size: 12px;
   padding: 8px 4px;
 }
+.signin label {
+  margin-top: 18px;
+  display: block;
+  font-size: 14px;
+}
+.signin input {
+  font-size: 16px;
+}
+.signin .pass {
+  position: relative;
+}
+.signin .pass input {
+  padding-right: 52px;
+}
+.signin .pass .reveal {
+  position: absolute;
+  right: 3px;
+  top: 1px;
+  padding: 11px;
+  color: #526577;
+  background: transparent;
+  width: auto;
+  margin: 0;
+  border: 0;
+}
+.signin .primary:disabled {
+  opacity: 0.7;
+}
+.signin [role="alert"] {
+  padding: 12px;
+  border-radius: 8px;
+  background: #ffede7;
+}
