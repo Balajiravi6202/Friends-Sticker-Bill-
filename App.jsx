@@ -1,3 +1,4 @@
+import InstallApp from "./InstallApp.jsx";
 import MobileField from "./MobileField.jsx";
 import { mobile, mobileHint } from "./mobile.js";
 import { UpiSettings, saveReceiver, PrintQR } from "./Upi.jsx";
@@ -404,6 +405,7 @@ function App() {
           >
             <h1>Shop settings</h1>
             <article>
+              <InstallApp />
               <UpiSettings />
               {actions.settings}
               <hr />

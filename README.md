@@ -82,3 +82,7 @@ The app reads history in pages of up to 1,000 rows and sends only changes. Each 
 Sales shows billing database data and index sizes against the 512 MB free plan, with a warning at 80%. This estimate includes the legacy backup and excludes other databases. Check Atlas for the cluster quota. If database stats are unavailable, the app shows a retry instead of an invented balance.
 
  Refresh to see other devices' changes before editing. If two devices save from the same version the later writer must refresh and retry. Local Excel files remain linked to the browser where permission was granted. Use Sync now there after another device makes changes.
+
+## Android installation
+
+Open the production site in Android Chrome. Tap Install app at owner sign-in or in Settings. If the browser does not offer its prompt, use the Chrome menu to install on the home screen. Use the original browser profile for existing local records. This is a standalone progressive web app using the same origin and login. It needs a connection for billing and cloud access. The service worker serves a reconnect screen on failed navigation and does not cache API responses or customer data.

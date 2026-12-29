@@ -1,11 +1,31 @@
 {
   "framework": null,
-  "buildCommand": "npx esbuild App.jsx --bundle --minify --outfile=public/app.js && cp index.html public/ && echo '{\"ready\":false}' > public/status.json",
+  "buildCommand": "npx esbuild App.jsx --bundle --minify --outfile=public/app.js && cp index.html pwa/* public/ && echo '{\"ready\":false}' > public/status.json",
   "outputDirectory": "public",
   "rewrites": [
     {
       "source": "/api/status",
       "destination": "/status.json"
+    }
+  ],
+  "headers": [
+    {
+      "source": "/sw.js",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "no-cache"
+        }
+      ]
+    },
+    {
+      "source": "/manifest.webmanifest",
+      "headers": [
+        {
+          "key": "Content-Type",
+          "value": "application/manifest+json"
+        }
+      ]
     }
   ]
 }

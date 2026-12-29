@@ -89,6 +89,14 @@ export default {
     }
     if (!Object.hasOwn(assets, path))
       return new Response("Not found", { status: 404 });
+    if (path.endsWith(".png"))
+      return new Response(Uint8Array.from(atob(assets[path]), c => c.charCodeAt(0)), {
+        headers: { "Content-Type": "image/png" },
+      });
+    if (path.endsWith(".webmanifest"))
+      return new Response(assets[path], { headers: { "Content-Type": "application/manifest+json" } });
+    if (path.endsWith(".svg"))
+      return new Response(assets[path], { headers: { "Content-Type": "image/svg+xml" } });
     return new Response(assets[path], {
       headers: {
         "Content-Type":

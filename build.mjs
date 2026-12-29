@@ -3,6 +3,9 @@ import fs from "node:fs";
 fs.rmSync("dist", { recursive: true, force: true });
 fs.mkdirSync("dist/server", { recursive: true });
 const assets = { "/": fs.readFileSync("index.html", "utf8") };
+for (const name of fs.readdirSync("pwa")) {
+  assets["/" + name] = fs.readFileSync("pwa/" + name, name.endsWith(".png") ? "base64" : "utf8");
+}
 for (let f of (
   await build({
     entryPoints: ["App.jsx"],

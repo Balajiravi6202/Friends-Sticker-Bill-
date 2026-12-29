@@ -1,3 +1,4 @@
+import InstallApp from "./InstallApp.jsx";
 import React, { useState, useEffect } from "react";
 import {
   Layers,
@@ -223,6 +224,7 @@ export default function Login({ children }) {
               </button>
             </form>
           )}
+          {mode === "login" && <InstallApp />}
           {err && <p role="alert">{err}</p>}
           {mode === "error" && (
             <button onClick={exportLocal}>Back up browser records</button>

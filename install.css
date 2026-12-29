@@ -1,0 +1,5 @@
+.installBilling {margin: 16px 0 0}
+.installBilling button {margin: 0; width: 100%; color: #11594e; background: #effaf7; border: 1px solid #baded4; min-height: 46px}
+.installBilling [role=status] {padding: 14px 2px 0; line-height: 1.55; color: #122438}
+.installBilling small {display: block; margin-top: 6px; color: #526577}
+@media print { .installBilling {display: none} }
