@@ -117,9 +117,6 @@
   padding: 0;
   font-weight: 600;
   font-size: 14px;
-  transition:
-    background 0.16s,
-    color 0.16s;
 }
 .billNav button svg {
   width: 20px;
@@ -244,7 +241,7 @@
     gap: 3px;
   }
 }
-@media (prefers-reduced-motion: no-preference) {
+@media screen and (prefers-reduced-motion: no-preference) {
   .accountActions .rotating {
     animation: billingRotate 1.1s linear infinite;
   }
@@ -253,4 +250,68 @@
       transform: rotate(360deg);
     }
   }
+}
+
+/* Keep payment controls immediately usable and printed receipts static. */
+@media screen and (prefers-reduced-motion: no-preference) {
+  .billingHead .inkLines {
+    transform-origin: right center;
+    animation: inkFlow 9s ease-in-out infinite alternate;
+  }
+  .brandRow img {
+    animation: stickerIn 490ms cubic-bezier(.22, 1.45, .52, 1);
+  }
+  .billingHead .billNav {
+    animation: panelIn 310ms ease-out;
+  }
+  .billingPage {
+    animation: panelIn 230ms cubic-bezier(.2, .72, .32, 1);
+  }
+  .billingHead :is(button, a) {
+    transition: transform 140ms, background-color 180ms, color 180ms;
+  }
+  .billingHead :is(button, a):active {
+    transform: scale(.95);
+  }
+  .billNav button[aria-current] svg,
+  .billNav .morePages[aria-expanded="true"] svg {
+    animation: iconLift 330ms ease-out;
+  }
+  .billNav button[aria-current] {
+    position: relative;
+    overflow: hidden;
+  }
+  .billNav button[aria-current]::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: linear-gradient(115deg, transparent 30%, #9effe644, transparent 70%);
+    animation: tabLight 520ms ease-out both;
+  }
+  @keyframes inkFlow {
+    from { transform: scale(1, 1.05); opacity: .22; }
+    to { transform: scale(1.21, 1.4) translateY(6%); opacity: .42; }
+  }
+  @keyframes stickerIn {
+    from { transform: rotate(-14deg) scale(.72); opacity: .3; }
+  }
+  @keyframes panelIn {
+    from { transform: translateY(8px); opacity: .45; }
+  }
+  @keyframes iconLift {
+    40% { transform: translateY(-3px) scale(1.16); }
+    75% { transform: translateY(1px) scale(.98); }
+  }
+  @keyframes tabLight {
+    from { transform: translateX(-100%); }
+    to { transform: translateX(100%); }
+  }
+}
+@media screen and (max-width: 720px) and (prefers-reduced-motion: no-preference) {
+  #moreBilling.expanded button {
+    animation: panelIn 185ms ease-out backwards;
+  }
+  #moreBilling.expanded button:nth-child(2) { animation-delay: 35ms; }
+  #moreBilling.expanded button:nth-child(3) { animation-delay: 70ms; }
 }

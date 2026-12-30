@@ -139,7 +139,9 @@ function App() {
   return (
     <>
       <Header page={page} navigate={navigate} shop={shop} />
-      <main className="wrap">{content()}</main>
+      <main className="wrap billingPage" key={view ? "invoice" : page}>
+        {content()}
+      </main>
     </>
   );
 }
