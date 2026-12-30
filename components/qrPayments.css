@@ -154,3 +154,16 @@
     gap: 10px;
   }
 }
+.qrRegister .qrRef {
+  display: block;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.qrRegister [role="alert"] {
+  display: block;
+  color: #a22c1c;
+}
+.qrRegister .qrRow label {
+  flex-basis: 100%;
+  min-width: 0;
+}

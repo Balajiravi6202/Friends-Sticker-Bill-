@@ -61,3 +61,18 @@ export function fromMessage(text) {
     amount: match[1].replaceAll(",", ""),
   };
 }
+
+// A receipt reference is for reconciliation only. It is not proof of a credit.
+export function transactionId(value = "") {
+  if (typeof value !== "string") throw Error("Enter a transaction ID.");
+  const raw = value.trim();
+  if (!raw) return "";
+  if (!/^[a-zA-Z0-9 -]+$/.test(raw))
+    throw Error("Enter only the transaction ID, without a label.");
+  const id = raw.replace(/[ -]/g, "").toUpperCase();
+  if (!/^[A-Z0-9]{6,64}$/.test(id))
+    throw Error("Check the transaction ID (6–64 letters or digits).");
+  return id;
+}
+export const duplicateWarning =
+  "Transaction ID already recorded. Check Done payments.";

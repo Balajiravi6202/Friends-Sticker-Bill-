@@ -5,7 +5,13 @@ import { paymentQR } from "../Upi.jsx";
 import { online, send } from "../cloud.js";
 import { money } from "../shared/format.js";
 import { downloadCsv } from "../shared/downloads.js";
-import { paymentFields, knownName, fromMessage } from "../domain/qrPayments.js";
+import {
+  paymentFields,
+  knownName,
+  fromMessage,
+  transactionId,
+  duplicateWarning,
+} from "../domain/qrPayments.js";
 import "./qrPayments.css";
 
 const blank = () => ({
@@ -30,6 +36,7 @@ function exportRows(items) {
         "Status",
         "Created IST",
         "Confirmed IST",
+        "Transaction ID",
       ],
       ...items.map((r) => [
         r.name,
@@ -38,6 +45,7 @@ function exportRows(items) {
         r.done ? "Done" : "Pending",
         stamp(r.created),
         r.done ? stamp(r.done) : "",
+        r.transactionId || "",
       ]),
     ],
     "QR-Payments.csv",
@@ -64,6 +72,31 @@ function ShopQR({ amount }) {
   );
 }
 
+function Reference({ value, onChange, items }) {
+  let warning = "";
+  try {
+    const id = transactionId(value);
+    if (id && items.some((row) => row.transactionId === id))
+      warning = duplicateWarning;
+  } catch (e) {
+    if (value.length >= 6) warning = e.message;
+  }
+  return (
+    <label>
+      Transaction ID (optional)
+      <input
+        type="text"
+        placeholder="Paste UPI transaction ID"
+        autoComplete="off"
+        maxLength={96}
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+        aria-invalid={!!warning}
+      />
+      {warning && <small role="alert">{warning}</small>}
+    </label>
+  );
+}
 export default function QRPayments({ bills }) {
   const [items, setItems] = useState([]);
   const [draft, setDraft] = useState(blank);
@@ -72,6 +105,9 @@ export default function QRPayments({ bills }) {
   const [busy, setBusy] = useState(false);
   const [query, search] = useState("");
   const [checking, confirm] = useState(null);
+  const [reference, setReference] = useState("");
+  const [settlement, setSettlement] = useState("");
+  const [rowError, setRowError] = useState("");
   const dialog = useRef(null);
   const autoName = useRef(false);
   const edit = !!draft.version;
@@ -99,7 +135,7 @@ export default function QRPayments({ bills }) {
   const filtered = items.filter(
     (r) =>
       !!r.done === done &&
-      [r.name, r.phone, r.amount]
+      [r.name, r.phone, r.amount, r.transactionId]
         .join(" ")
         .toLowerCase()
         .includes(query.trim().toLowerCase()),
@@ -128,6 +164,7 @@ export default function QRPayments({ bills }) {
   }, []);
   function choose(item) {
     setDraft(item);
+    setReference("");
     setPending(!!item.version);
     confirm(null);
     setMessage("");
@@ -151,9 +188,20 @@ export default function QRPayments({ bills }) {
   async function save(row, action) {
     setMessage("");
     setBusy(true);
+    setRowError("");
     try {
       const fields = paymentFields(row);
+      const ref = transactionId(
+        action === "registerDone"
+          ? settlement
+          : action === "registerPaid"
+            ? reference
+            : "",
+      );
+      if (ref && items.some((item) => item.transactionId === ref))
+        throw Error(duplicateWarning);
       const { entry } = await send({
+        ...(ref ? { transactionId: ref } : {}),
         action,
         id: row._id,
         version: row.version,
@@ -166,9 +214,11 @@ export default function QRPayments({ bills }) {
       ]);
       if (action !== "registerDone" || draft._id === entry._id) {
         setDraft(blank());
+        setReference("");
         setPending(false);
         autoName.current = false;
       }
+      confirm(null);
       setDone(!!entry.done);
       search("");
       setMessage(
@@ -176,10 +226,10 @@ export default function QRPayments({ bills }) {
           (entry.done ? " · Payment saved" : " · Saved as Pending"),
       );
     } catch (e) {
-      setMessage(e.message);
+      if (action === "registerDone") setRowError(e.message);
+      else setMessage(e.message);
     } finally {
       setBusy(false);
-      confirm(null);
     }
   }
   if (!online())
@@ -234,6 +284,16 @@ export default function QRPayments({ bills }) {
                 />
               </label>
 
+              {!pending && (
+                <Reference
+                  value={reference}
+                  onChange={(v) => {
+                    setReference(v);
+                    setMessage("");
+                  }}
+                  items={items}
+                />
+              )}
               {pending && (
                 <MobileField value={draft.phone} onChange={phoneChanged} />
               )}
@@ -323,7 +383,7 @@ export default function QRPayments({ bills }) {
         </div>
         <input
           type="search"
-          placeholder="Search name, mobile or amount"
+          placeholder="Search transaction ID, name, mobile or amount"
           value={query}
           onChange={(e) => search(e.target.value)}
         />
@@ -334,6 +394,9 @@ export default function QRPayments({ bills }) {
           <div className="qrRow" key={item._id}>
             <div>
               <strong>{item.name || "Walk-in customer"}</strong>
+              {item.transactionId && (
+                <small className="qrRef">ID · {item.transactionId}</small>
+              )}
               <small>
                 {item.phone && item.phone + " · "} {stamp(item.created)}
               </small>
@@ -343,6 +406,15 @@ export default function QRPayments({ bills }) {
               <small>Done · {stamp(item.done)}</small>
             ) : checking === item._id ? (
               <div className="qrActions">
+                <Reference
+                  value={settlement}
+                  onChange={(v) => {
+                    setSettlement(v);
+                    setRowError("");
+                  }}
+                  items={items}
+                />
+                {rowError && <small role="alert">{rowError}</small>}
                 <small>Received {money(item.amount)} in GPay?</small>
                 <button
                   className="primary"
@@ -362,7 +434,11 @@ export default function QRPayments({ bills }) {
                 </button>
                 <button
                   disabled={busy || draft._id === item._id}
-                  onClick={() => confirm(item._id)}
+                  onClick={() => {
+                    setSettlement("");
+                    setRowError("");
+                    confirm(item._id);
+                  }}
                 >
                   <Check />
                   Payment Done

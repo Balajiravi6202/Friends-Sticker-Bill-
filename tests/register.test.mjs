@@ -95,3 +95,39 @@ test("confirmed receipt can be created directly without a phone or prior pending
   assert.ok(entry.done);
   assert.equal(entry.done, entry.created);
 });
+
+test("QR receipts use normalized references and handle duplicate conflicts on insert and settlement", async () => {
+  const used = new Set();
+  const rows = {
+    createIndex(keys, options) {
+      assert.deepEqual(keys, { transactionId: 1 });
+      assert.deepEqual(options, { unique: true, sparse: true });
+    },
+    insertOne({ transactionId }) {
+      if (used.has(transactionId))
+        throw Object.assign(Error("Duplicate"), {
+          code: 11000,
+          keyPattern: { transactionId: 1 },
+        });
+      used.add(transactionId);
+    },
+    findOneAndUpdate(filter, update) {
+      this.insertOne(update.$set);
+      return update.$set;
+    },
+  };
+  const call = (transactionId, action = "registerPaid") =>
+    register(
+      { db: { collection: () => rows } },
+      { id: randomUUID(), action, version: 1, transactionId, amount: 99 },
+      (status, result) => ({ status, ...result }),
+    );
+  const first = await call(" 00ab-1234 5678 ");
+  assert.equal(first.entry.transactionId, "00AB12345678");
+  assert.equal((await call("00AB12345678")).status, 409);
+  const duplicate = await call("00ab12345678", "registerDone");
+  assert.equal(duplicate.status, 409);
+  assert.match(duplicate.error, /already recorded/);
+  assert.equal((await call("wrong!")).status, 400);
+  assert.equal((await call("009999999999", "registerDone")).status, 200);
+});
