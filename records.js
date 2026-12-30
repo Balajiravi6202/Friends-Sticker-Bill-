@@ -1,3 +1,4 @@
+import { phone as canonicalPhone } from "./mobile.js";
 import { createHash } from "node:crypto";
 
 const shop = { _id: "shop" };
@@ -27,9 +28,7 @@ function documents({ bills, orders }) {
         .normalize()
         .replace(/\s+/g, " ");
       const number = String(row.phone || "").replace(/[\s()+-]/g, "");
-      const phone = /^(91|0)?[6-9]\d{9}$/.test(number)
-        ? "91" + number.slice(-10)
-        : number;
+      const phone = canonicalPhone(number) || number;
       let customer = null;
       if (phone || (name && name.toLowerCase() !== "walk-in customer")) {
         customer =

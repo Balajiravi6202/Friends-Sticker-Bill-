@@ -1,3 +1,4 @@
+import { toPaise } from "./shared/format.js";
 import React, { useState } from "react";
 import {
   ChevronLeft,
@@ -7,7 +8,7 @@ import {
 } from "lucide-react";
 import Storage from "./Storage.jsx";
 import { entries } from "./receipts.js";
-import { phone } from "./BillImage.jsx";
+import { phone } from "./mobile.js";
 
 const shift = (d, n) =>
   new Date(Date.parse(d) + 86400000 * n).toISOString().slice(0, 10);
@@ -17,7 +18,7 @@ const dayName = (d) =>
     month: "short",
     timeZone: "UTC",
   });
-const cents = (n) => Math.round(Number(n) * 100);
+
 export function daily(all, date) {
   const customers = new Map(),
     byDay = new Map();
@@ -25,12 +26,12 @@ export function daily(all, date) {
     received = 0,
     count = 0;
   for (const bill of all) {
-    byDay.set(bill.date, (byDay.get(bill.date) || 0) + cents(bill.total));
+    byDay.set(bill.date, (byDay.get(bill.date) || 0) + toPaise(bill.total));
     for (const p of entries(bill))
-      if (p.date === date) received += cents(p.amount);
+      if (p.date === date) received += toPaise(p.amount);
     if (bill.date !== date) continue;
     count++;
-    sales += cents(bill.total);
+    sales += toPaise(bill.total);
     const name = bill.name
       .trim()
       .normalize()
@@ -52,8 +53,8 @@ export function daily(all, date) {
         bills: [],
       });
     const c = customers.get(key);
-    c.paid += cents(bill.paid);
-    c.due += cents(bill.due);
+    c.paid += toPaise(bill.paid);
+    c.due += toPaise(bill.due);
     c.bills.push(bill);
   }
   const people = [...customers.values()].map((c) => ({

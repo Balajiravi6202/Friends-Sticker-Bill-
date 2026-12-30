@@ -2,10 +2,8 @@ import { paymentQR } from "./Upi.jsx";
 import React, { useEffect, useState } from "react";
 import { Download, Share2 } from "lucide-react";
 
-export function phone(v) {
-  const n = v.replace(/[\s()+-]/g, "");
-  return /^(91|0)?[6-9]\d{9}$/.test(n) ? "91" + n.slice(-10) : "";
-}
+import { phone } from "./mobile.js";
+export { phone };
 
 const ink = "#122438",
   muted = "#516375",

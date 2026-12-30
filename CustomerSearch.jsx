@@ -1,3 +1,4 @@
+import { toPaise } from "./shared/format.js";
 import React from "react";
 import {
   History,
@@ -5,7 +6,7 @@ import {
   CircleAlert,
   ArrowUpRight,
 } from "lucide-react";
-import { phone } from "./BillImage.jsx";
+import { phone } from "./mobile.js";
 import "./customers.css";
 
 const norm = (s) =>
@@ -47,7 +48,7 @@ export function directory(all) {
     }
     const person = group.get(name);
     person.bills.push(d);
-    person.due += Math.round(d.due * 100);
+    person.due += toPaise(d.due);
     for (const r of [...d.items].reverse()) {
       const k = rateKey(r);
       if (!person.rates.has(k))

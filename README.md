@@ -86,3 +86,13 @@ Sales shows billing database data and index sizes against the 512 MB free plan, 
 ## Android installation
 
 Open the production site in Android Chrome. Tap Install app at owner sign-in or in Settings. If the browser does not offer its prompt, use the Chrome menu to install on the home screen. Use the original browser profile for existing local records. This is a standalone progressive web app using the same origin and login. It needs a connection for billing and cloud access. The service worker serves a reconnect screen on failed navigation and does not cache API responses or customer data.
+
+## Working on the app
+
+- `App.jsx` owns navigation, unsaved bill state and bill persistence. Keep new storage keys in `cloud.js`.
+- `components/` contains the bill editor, line items, payment summary, invoice, history, settings and order form. Use `Field` for controlled inputs and `MobileField` for Indian phone numbers.
+- `domain/billing.js` calculates item prices, area, tax and balances. `receipts.js` handles payment history. Use `shared/format.js` for rupees, paise and Indian dates.
+- `domain/orderWorkbook.js` manages the separate order workbook and protects external edits. Invoice workbook logic lives in `ledger.js` and `excel.js`.
+- `shared/downloads.js` handles browser downloads and CSV escaping. The Android bridge needs time to read blob URLs.
+
+Run `npm ci`, then `npm test` and `npm run build` before pushing. Vercel uses the separate static build in `vercel.json`.

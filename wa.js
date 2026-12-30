@@ -1,8 +1,9 @@
+import { downloadBlob } from "./shared/downloads.js";
+import { line } from "./domain/billing.js";
 import { jsPDF } from "jspdf";
-export function phone(v) {
-  const n = v.replace(/[\s()+-]/g, "");
-  return /^(91|0)?[6-9]\d{9}$/.test(n) ? "91" + n.slice(-10) : "";
-}
+import { phone } from "./mobile.js";
+export { phone };
+
 export function billText(d) {
   const rs = (n) => "₹" + Number(n).toFixed(2);
   return [
@@ -22,16 +23,7 @@ export function billText(d) {
         rs(i.rate) +
         (i.unit === "Piece" ? "" : " / sq ft") +
         " = " +
-        rs(
-          Math.round(
-            i.qty *
-              i.rate *
-              (i.unit === "Piece"
-                ? 1
-                : (i.w * i.h) / (i.unit === "Inches" ? 144 : 1)) *
-              100,
-          ) / 100,
-        ),
+        rs(line(i)),
     ),
     "Subtotal  " + rs(d.sub),
     "Discount  " + rs(d.discount),
@@ -101,9 +93,5 @@ export async function share(d) {
       if (e.name === "AbortError") return;
     }
   }
-  const a = document.createElement("a");
-  a.href = URL.createObjectURL(f);
-  a.download = f.name;
-  a.click();
-  setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+  downloadBlob(f, f.name);
 }

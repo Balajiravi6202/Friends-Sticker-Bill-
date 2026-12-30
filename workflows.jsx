@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from "react";
-import { phone, paint } from "./BillImage.jsx";
+import { phone } from "./mobile.js";
+import { paint } from "./BillImage.jsx";
 import { archive, excel } from "./excel.js";
 import { saveLedger } from "./ledger.js";
 export function useActions(money, line) {

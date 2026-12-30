@@ -1,3 +1,5 @@
+import { toPaise } from "./shared/format.js";
+export const paymentMethods = ["Cash", "UPI", "Card"];
 export const entries = (d) =>
   d.payments ||
   (+d.paid > 0 ? [{ date: d.date, method: d.mode, amount: +d.paid }] : []);
@@ -12,7 +14,7 @@ export function parseLog(raw, b) {
       amount = Number(v);
     if (
       !/^\d{4}-\d\d-\d\d$/.test(date) ||
-      !["UPI", "Cash", "Card"].includes(method) ||
+      !paymentMethods.includes(method) ||
       !Number.isFinite(amount) ||
       amount <= 0
     )
@@ -24,11 +26,11 @@ export function parseLog(raw, b) {
   return list;
 }
 export function record(d, date, method, value) {
-  const cents = Math.round(Number(value) * 100),
-    due = Math.round(d.due * 100);
-  if (!Number.isSafeInteger(cents) || cents <= 0 || cents > due)
+  const paise = toPaise(value),
+    due = toPaise(d.due);
+  if (!Number.isSafeInteger(paise) || paise <= 0 || paise > due)
     throw Error("Enter an amount within the balance.");
-  const payments = [...entries(d), { date, method, amount: cents / 100 }];
+  const payments = [...entries(d), { date, method, amount: paise / 100 }];
   if (payments.length > 900) throw Error("Payment log is full.");
   const mode =
     new Set(payments.map((p) => p.method)).size > 1 ? "Mixed" : method;
@@ -37,7 +39,7 @@ export function record(d, date, method, value) {
     consent: false,
     payments,
     mode,
-    paid: (Math.round(+d.paid * 100) + cents) / 100,
-    due: (due - cents) / 100,
+    paid: (toPaise(d.paid) + paise) / 100,
+    due: (due - paise) / 100,
   };
 }

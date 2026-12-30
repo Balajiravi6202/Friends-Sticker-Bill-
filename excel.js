@@ -1,3 +1,4 @@
+import { downloadBlob } from "./shared/downloads.js";
 import { logText } from "./receipts.js";
 import { zipSync, strToU8 } from "fflate";
 const root = "http://schemas.openxmlformats.org/",
@@ -235,11 +236,7 @@ export function tables(all, line) {
   return { Bills, Items, Customers };
 }
 export function downloadExcel(blob, filename = "Friends-Billing.xlsx") {
-  const a = document.createElement("a");
-  a.href = URL.createObjectURL(blob);
-  a.download = filename;
-  a.click();
-  setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+  downloadBlob(blob, filename);
 }
 export function archive(blob, filename = "Friends-Billing.xlsx") {
   return new Promise((resolve, reject) => {

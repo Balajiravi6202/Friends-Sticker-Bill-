@@ -1,3 +1,5 @@
+import { toPaise } from "./shared/format.js";
+import { downloadCsv } from "./shared/downloads.js";
 import React, { useState } from "react";
 import {
   Banknote,
@@ -9,33 +11,17 @@ import {
   Wallet,
   Download,
 } from "lucide-react";
-import { entries, record } from "./receipts.js";
+import { entries, record, paymentMethods } from "./receipts.js";
 import "./payments.css";
 const age = (d, t) =>
   Math.max(0, Math.round((Date.parse(t) - Date.parse(d.date)) / 86400000));
-const sum = (rows, key) =>
-  rows.reduce((s, d) => s + Math.round(100 * d[key]), 0) / 100;
+const sum = (rows, key) => rows.reduce((s, d) => s + toPaise(d[key]), 0) / 100;
 function exportLog(rows) {
-  const cell = (v) =>
-    '"' +
-    String(v)
-      .replace(/^[\s]*[=+@-]/, "'$&")
-      .replaceAll('"', '""') +
-    '"';
   const values = [
     ["Payment date", "Invoice", "Customer", "Phone", "Method", "Amount INR"],
     ...rows.map((r) => [r.date, r.num, r.name, r.phone, r.method, r.amount]),
   ];
-  const a = document.createElement("a");
-  a.href = URL.createObjectURL(
-    new Blob(
-      ["\ufeff" + values.map((r) => r.map(cell).join(",")).join("\r\n")],
-      { type: "text/csv" },
-    ),
-  );
-  a.download = "Payments.csv";
-  a.click();
-  setTimeout(() => URL.revokeObjectURL(a.href), 30000);
+  downloadCsv(values, "Payments.csv");
 }
 export function Payments({ all, open, money, today }) {
   const [q, search] = useState(""),
@@ -258,7 +244,7 @@ export function Receipt({ bill: d, money, today, onSave }) {
             <label>
               Method
               <select value={method} onChange={(e) => select(e.target.value)}>
-                {["Cash", "UPI", "Card"].map((m) => (
+                {paymentMethods.map((m) => (
                   <option key={m}>{m}</option>
                 ))}
               </select>

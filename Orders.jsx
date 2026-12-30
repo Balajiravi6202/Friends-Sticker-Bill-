@@ -1,9 +1,16 @@
-import MobileField from "./MobileField.jsx";
-import { mobile, mobileHint } from "./mobile.js";
-import { get, put } from "./cloud.js";
+import OrderForm from "./components/OrderForm.jsx";
+import { nextId } from "./shared/ids.js";
+import {
+  link,
+  filename,
+  sheet,
+  balance,
+  writeFile,
+  syncOrders,
+} from "./domain/orderWorkbook.js";
+import { get, put, ordersKey as storage } from "./cloud.js";
 import React, { useEffect, useState } from "react";
 import {
-  ClipboardList,
   Plus,
   Download,
   Pencil,
@@ -11,82 +18,9 @@ import {
   RotateCcw,
   FileSpreadsheet,
 } from "lucide-react";
-import { workbook, downloadExcel, archive } from "./excel.js";
+import { downloadExcel, archive } from "./excel.js";
 import { linked } from "./ledger.js";
-const storage = "friends.orders.v1",
-  link = "orders.file",
-  filename = "Friends-Orders.xlsx";
-const balance = (o) => Math.round((o.amount - o.advance) * 100) / 100;
-function sheet(orders) {
-  const header = [
-    "Order ID",
-    "Booking date",
-    "Delivery date",
-    "Customer",
-    "Phone",
-    "Item / work",
-    "Quantity",
-    "Order value ₹",
-    "Advance ₹",
-    "Balance ₹",
-    "Status",
-    "Completed date",
-    "Notes",
-  ];
-  const rows = [...orders]
-    .reverse()
-    .map((o) => [
-      o.id,
-      o.date,
-      o.delivery,
-      o.name,
-      o.phone,
-      o.work,
-      o.qty,
-      o.amount,
-      o.advance,
-      balance(o),
-      o.done ? "Completed" : "Pending",
-      o.done,
-      o.notes,
-    ]);
-  return workbook({
-    "All orders": [header, ...rows],
-    Pending: [header, ...rows.filter((r) => !r[11])],
-    Completed: [header, ...rows.filter((r) => r[11])],
-  });
-}
 const read = () => get(storage, []);
-async function writeFile(handle, blob, prior) {
-  const file = await handle.getFile();
-  if (prior) {
-    if (file.size !== prior.size)
-      throw Error(
-        "Order file changed outside this app. Link a new file to avoid overwriting it.",
-      );
-    const before = new Uint8Array(await prior.arrayBuffer()),
-      actual = new Uint8Array(await file.arrayBuffer());
-    if (actual.some((x, i) => x !== before[i]))
-      throw Error("External changes detected. File left untouched.");
-  } else if (file.size)
-    throw Error("Choose a new empty file. Existing data was left untouched.");
-  const stream = await handle.createWritable();
-  try {
-    await stream.write(blob);
-    await stream.close();
-  } catch (err) {
-    await stream.abort().catch(() => {});
-    throw err;
-  }
-  await linked({ handle, prior: blob }, link);
-}
-let queue = Promise.resolve();
-function syncOrders(fn) {
-  const run = () =>
-    navigator.locks ? navigator.locks.request("friends-orders", fn) : fn();
-  queue = queue.then(run, run);
-  return queue;
-}
 export default function Orders({ today, money }) {
   const [orders, setOrders] = useState(read),
     [draft, set] = useState(null),
@@ -183,10 +117,7 @@ export default function Orders({ today, money }) {
     }
     const next = o.id
       ? orders.map((r) => (r.id === o.id ? o : r))
-      : [
-          { ...o, id: "ORD-" + String(orders.reduce((max, row) => Math.max(max, Number(row.id.slice(4))), 0) + 1).padStart(4, "0") },
-          ...orders,
-        ];
+      : [{ ...o, id: nextId(orders, "id", "ORD-") }, ...orders];
     try {
       lock(true);
       if (!(await put(storage, next))) {
@@ -208,19 +139,6 @@ export default function Orders({ today, money }) {
       .then(say)
       .catch((e) => say("Order saved. Excel sync incomplete. " + e.message))
       .finally(() => lock(false));
-  }
-  function field(label, k, type = "text", props = {}) {
-    return (
-      <label>
-        {label}
-        <input
-          type={type}
-          value={draft[k]}
-          onChange={(e) => set({ ...draft, [k]: e.target.value })}
-          {...props}
-        />
-      </label>
-    );
   }
   const list = orders.filter(
     (o) =>
@@ -247,103 +165,14 @@ export default function Orders({ today, money }) {
         </div>
       )}
       {draft ? (
-        <section className="booking">
-          <h2>
-            <ClipboardList />
-            {draft.id || "Book an order"}
-          </h2>
-          <form
-            onSubmit={(e) => {
-              e.preventDefault();
-              const phone = mobile(draft.phone);
-              if (!phone) return say(mobileHint);
-              if (!draft.name.trim() || !draft.work.trim())
-                return say("Enter a customer and work description.");
-              if (+draft.advance > +draft.amount)
-                return say("Advance exceeds the order value.");
-              commit({
-                ...draft,
-                phone,
-                name: draft.name.trim(),
-                work: draft.work.trim(),
-                qty: +draft.qty,
-                amount: +draft.amount,
-                advance: +draft.advance,
-              });
-            }}
-          >
-            <div className="bookGrid">
-              {field("Customer name", "name", "text", {
-                required: true,
-                maxLength: 100,
-              })}
-              <MobileField
-                value={draft.phone}
-                onChange={(phone) => set({ ...draft, phone })}
-              />
-              {field("Booking date", "date", "date", {
-                required: true,
-                max: draft.done || today,
-              })}
-              {field("Delivery date", "delivery", "date", {
-                required: true,
-                min: draft.date,
-              })}
-              <div className="wide">
-                {field("Work description", "work", "text", {
-                  required: true,
-                  placeholder: "e.g. 8 × 4 ft vinyl banner",
-                  maxLength: 500,
-                })}
-              </div>
-              {field("Quantity", "qty", "number", {
-                required: true,
-                min: 1,
-                max: 999999,
-              })}
-              {field("Total order value (₹)", "amount", "number", {
-                required: true,
-                min: 0,
-                step: 0.01,
-                max: 999999999,
-              })}
-              {field("Advance received (₹)", "advance", "number", {
-                placeholder: "0.00",
-                min: 0,
-                max: +draft.amount,
-                step: 0.01,
-              })}
-              <div className="remaining">
-                Balance <strong>{money(balance(draft))}</strong>
-              </div>
-              <div className="wide">
-                {field("Notes", "notes", "text", {
-                  maxLength: 1000,
-                  placeholder: "Colour, measurements, design or delivery notes",
-                })}
-              </div>
-            </div>
-            <small>
-              Orders and advances stay separate from invoiced sales. Completing
-              an order does not mark it paid.
-            </small>
-            <div className="actions">
-              <button
-                type="button"
-                onClick={() => {
-                  set(null);
-                  say("");
-                }}
-              >
-                Cancel
-              </button>
-              <button className="primary" disabled={busy}>
-                <Check />
-                Save order
-              </button>
-            </div>
-          </form>
-        </section>
+        <OrderForm
+          draft={draft}
+          set={set}
+          commit={commit}
+          say={say}
+          busy={busy}
+          today={today}
+        />
       ) : (
         <>
           <div className="counts">

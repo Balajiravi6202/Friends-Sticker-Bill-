@@ -1,3 +1,4 @@
+import { nextId } from "./shared/ids.js";
 import { parseLog, entries } from "./receipts.js";
 import { unzipSync, strFromU8, strToU8, zipSync } from "fflate";
 import { tables } from "./excel.js";
@@ -7,9 +8,7 @@ const fail = (
   throw new Error(msg);
 };
 const seq = (d) => Number(d.num.slice(4));
-export const nextNumber = (all) =>
-  "INV-" +
-  String(all.reduce((n, d) => Math.max(n, seq(d)), 0) + 1).padStart(4, "0");
+export const nextNumber = (all) => nextId(all, "num", "INV-");
 const names = ["Bills", "Items", "Customers"];
 const moneyEq = (a, b) => Number.isFinite(+a) && Math.abs(+a - b) < 0.005;
 const eq = (a, b) =>

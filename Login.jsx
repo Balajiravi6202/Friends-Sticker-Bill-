@@ -1,3 +1,4 @@
+import { downloadBlob } from "./shared/downloads.js";
 import InstallApp from "./InstallApp.jsx";
 import React, { useState, useEffect } from "react";
 import {
@@ -22,15 +23,12 @@ import {
 import { planImport, combine, migrate } from "./migration.js";
 import "./login.css";
 function exportLocal() {
-  const a = document.createElement("a");
-  a.href = URL.createObjectURL(
+  downloadBlob(
     new Blob([JSON.stringify({ format: "friends-v1", ...legacy() })], {
       type: "application/json",
     }),
+    "Friends-private-backup.json",
   );
-  a.download = "Friends-private-backup.json";
-  a.click();
-  setTimeout(() => URL.revokeObjectURL(a.href), 60000);
 }
 export default function Login({ children }) {
   const [visible, toggle] = useState(false);
@@ -52,9 +50,13 @@ export default function Login({ children }) {
     say("");
   }
   function preview(local) {
-    show(planImport(local, {
-      bills: get("bills", []), orders: get("orders", []), shop: get("shop", null),
-    }));
+    show(
+      planImport(local, {
+        bills: get("bills", []),
+        orders: get("orders", []),
+        shop: get("shop", null),
+      }),
+    );
   }
   async function load(body) {
     lock(true);
@@ -123,7 +125,9 @@ export default function Login({ children }) {
   async function upload() {
     lock(true);
     try {
-      await persist(combine({ bills: get("bills", []), orders: get("orders", []) }, box));
+      await persist(
+        combine({ bills: get("bills", []), orders: get("orders", []) }, box),
+      );
       show(null);
       renew((n) => n + 1);
     } catch (e) {
@@ -187,7 +191,10 @@ export default function Login({ children }) {
               }}
             >
               <h1>Owner sign in</h1>
-              <p>Sign in to sync bills and orders from this browser automatically.</p>
+              <p>
+                Sign in to sync bills and orders from this browser
+                automatically.
+              </p>
               <label>
                 Email address
                 <input
@@ -288,7 +295,8 @@ export default function Login({ children }) {
       )}
       {notice && (
         <p className="wrap" role="status">
-          {notice} <button onClick={exportLocal}>Back up browser records</button>
+          {notice}{" "}
+          <button onClick={exportLocal}>Back up browser records</button>
         </p>
       )}
       {pending && (
