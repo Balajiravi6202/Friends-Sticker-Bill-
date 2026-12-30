@@ -1,4 +1,3 @@
-import GpayMatch from "./GpayMatch.jsx";
 import React, { useState } from "react";
 import {
   Banknote,
@@ -213,9 +212,6 @@ export function Receipt({ bill: d, money, today, onSave }) {
             </p>
           ))}
         </details>
-      )}
-      {d.due > 0 && !shown && (
-        <GpayMatch key={d.num + ":" + d.due} bill={d} money={money} onSave={onSave} />
       )}
       {d.due > 0 && !shown && (
         <button className="collect" onClick={() => toggle(true)}>
