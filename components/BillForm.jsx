@@ -93,6 +93,7 @@ export default function BillForm({
           </section>
         </div>
         <BillSummary
+          key={num}
           draft={draft}
           change={change}
           amounts={amounts}

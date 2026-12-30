@@ -96,3 +96,9 @@ Open the production site in Android Chrome. Tap Install app at owner sign-in or 
 - `shared/downloads.js` handles browser downloads and CSV escaping. The Android bridge needs time to read blob URLs.
 
 Run `npm ci`, then `npm test` and `npm run build` before pushing. Vercel uses the separate static build in `vercel.json`.
+
+## Customer QR
+
+Sign in to cloud billing and enable UPI in Settings. Add items to a new bill with empty customer fields. Show **Customer QR** to the customer. Scan with a phone camera and open the link in the browser. The customer submits a name and mobile number, then taps **Pay now with UPI**. If the app does not open, use the displayed UPI ID. Check the merchant account before entering money received and saving the bill.
+
+Each link accepts one submission for up to ten minutes. MongoDB uses an expiry index on the separate checkout collection. Keep the QR open until the details appear. Saving the bill keeps the customer in history. No payment or phone ownership verification is performed.

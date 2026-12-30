@@ -1,3 +1,4 @@
+import { CustomerPay } from "./components/Checkout.jsx";
 import React, { useState } from "react";
 import { createRoot } from "react-dom/client";
 import "./style.css";
@@ -139,8 +140,15 @@ function App() {
     </>
   );
 }
+const paymentCode = location.hash.startsWith("#pay=")
+  ? location.hash.slice(5)
+  : null;
 createRoot(document.querySelector("#root")).render(
-  <Login>
-    <App />
-  </Login>,
+  paymentCode !== null ? (
+    <CustomerPay code={paymentCode} />
+  ) : (
+    <Login>
+      <App />
+    </Login>
+  ),
 );

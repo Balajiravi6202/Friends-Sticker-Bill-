@@ -14,7 +14,7 @@ function valid(p) {
 }
 const shopCode =
   "upi://pay?pa=9566456992@okbizaxis&pn=Friends%20Stickers&mc=5198&aid=uGICAgID92fexBQ&ver=01&mode=01&tr=BCR2DN6TYXZ5LHZ6";
-function read() {
+export function readReceiver() {
   try {
     return get("upiReceiver", { ...decode(shopCode), enabled: true });
   } catch {
@@ -22,7 +22,7 @@ function read() {
   }
 }
 export function paymentQR(bill) {
-  const p = read();
+  const p = readReceiver();
   if (!p.enabled || !valid(p) || !(bill.due > 0)) return null;
   const data = {
     pa: p.id,
@@ -97,7 +97,7 @@ async function scan(file) {
   return decode(r?.data);
 }
 export function UpiSettings() {
-  const [p, set] = useState(read),
+  const [p, set] = useState(readReceiver),
     [confirmed, check] = useState(!!p.enabled),
     [msg, say] = useState(""),
     [busy, lock] = useState(false);

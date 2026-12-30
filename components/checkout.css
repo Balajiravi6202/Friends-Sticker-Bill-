@@ -1,0 +1,83 @@
+.smartQr {
+  margin: 16px 0;
+  display: grid;
+  gap: 8px;
+}
+.smartQr button,
+.customerPay button {
+  width: 100%;
+  justify-content: center;
+}
+.smartQr dialog,
+.customerPay article {
+  width: min(92vw, 400px);
+  border: none;
+  border-radius: 22px;
+  background: white;
+  color: #122438;
+  padding: 24px;
+  text-align: center;
+  box-shadow: 0 18px 54px #1224381a;
+}
+.smartQr dialog {
+  margin: auto;
+  max-height: 94dvh;
+}
+.smartQr dialog::backdrop {
+  background: #071931bb;
+}
+.smartQr dialog img {
+  display: block;
+  width: min(100%, 290px);
+  margin: auto;
+  image-rendering: pixelated;
+}
+.smartQr dialog strong,
+.customerPay strong {
+  font-size: 30px;
+  color: #007461;
+}
+.smartQr dialog button {
+  margin-top: 14px;
+}
+.customerPay {
+  min-height: 100dvh;
+  display: grid;
+  place-items: center;
+  background: #eaf3f4;
+  line-height: 1.5;
+}
+.customerPay article {
+  margin: 18px auto;
+  overflow-wrap: anywhere;
+}
+.customerPay form {
+  display: grid;
+  gap: 18px;
+  text-align: left;
+  margin-top: 24px;
+}
+.customerPay .agree {
+  display: flex;
+  align-items: start;
+  gap: 10px;
+  line-height: 1.5;
+}
+.customerPay .agree input {
+  width: 20px;
+  height: 20px;
+  flex: none;
+  accent-color: #007461;
+}
+.customerPay a {
+  display: block;
+  padding: 14px;
+  border-radius: 12px;
+  background: #007461;
+  color: white;
+  font-weight: 700;
+  text-decoration: none;
+}
+.customerPay [role="alert"] {
+  color: #a32811;
+}

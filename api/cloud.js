@@ -1,3 +1,4 @@
+import { checkout } from "../checkout.js";
 import { records } from "../records.js";
 import { MongoClient } from "mongodb";
 import { randomBytes, timingSafeEqual, createHash } from "node:crypto";
@@ -62,6 +63,8 @@ export function makeHandler(getDB) {
     try {
       const action = req.method === "POST" ? req.body?.action : "";
       if (action === "logout") res.setHeader("Set-Cookie", cookie("", 0));
+      if (action === "qrPreview" || action === "qrSubmit")
+        return await checkout(await getDB(uri), req.body, reply);
       if (!token && action !== "login") return reply(401, { mode: "login" });
       const db = await getDB(uri);
       const sid = "session:" + key(token || "");
@@ -119,6 +122,8 @@ export function makeHandler(getDB) {
         }))
       )
         return reply(401, { mode: "login" });
+      if (["qrStart", "qrStatus", "qrClose"].includes(action))
+        return await checkout(db, req.body, reply);
       return reply(200, await records(db, req, action));
     } catch (e) {
       if (e.publicStatus) return reply(e.publicStatus, { error: e.message });

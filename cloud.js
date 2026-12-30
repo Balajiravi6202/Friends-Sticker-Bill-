@@ -18,7 +18,7 @@ export async function request(body, check = false, base = snapshot) {
   if (check) return send(null, "?check=1");
   return transfer(send, body, base);
 }
-async function send(body, query = "") {
+export async function send(body, query = "") {
   const r = await fetch("/api/cloud" + query, {
     cache: "no-store",
     headers: {
