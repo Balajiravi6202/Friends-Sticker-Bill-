@@ -25,8 +25,18 @@ export async function register(db, body, reply) {
     return reply(400, { error: e.message });
   }
   const now = new Date().toISOString();
-  if (action === "registerNew") {
-    const entry = { _id: id, ...fields, created: now, done: null, version: 1 };
+  if ((action === "registerNew" || action === "registerEdit") && !fields.phone)
+    return reply(400, {
+      error: "A mobile number is required for pending payments.",
+    });
+  if (action === "registerNew" || action === "registerPaid") {
+    const entry = {
+      _id: id,
+      ...fields,
+      created: now,
+      done: action === "registerPaid" ? now : null,
+      version: 1,
+    };
     try {
       await rows.insertOne(entry);
     } catch (e) {

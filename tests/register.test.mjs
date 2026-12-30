@@ -62,11 +62,36 @@ test("only explicit Done closes a pending entry and stale changes cannot overwri
       { action, id, amount: 250, name: "Test", phone, version, done: true },
       (status, data) => ({ status, ...data }),
     );
-  assert.equal((await call("registerNew")).entry.done, null);
+  assert.equal((await call("registerNew")).status, 400);
+  assert.equal(
+    (await call("registerNew", undefined, "9876543210")).entry.done,
+    null,
+  );
+  assert.equal((await call("registerEdit", 1)).status, 400);
   const edit = await call("registerEdit", 1, "9876543210");
   assert.equal(edit.entry.phone, "9876543210");
   assert.equal(edit.entry.done, null);
   assert.equal((await call("registerDone", 1)).status, 409);
   assert.ok((await call("registerDone", 2, "9876543210")).entry.done);
-  assert.equal((await call("registerEdit", 3)).status, 409);
+  assert.equal((await call("registerEdit", 3, "9876543210")).status, 409);
+});
+test("confirmed receipt can be created directly without a phone or prior pending row", async () => {
+  const rows = [];
+  const db = { db: { collection: () => ({ insertOne: (r) => rows.push(r) }) } };
+  const reply = (status, data) => ({ status, ...data });
+  const payload = {
+    action: "registerPaid",
+    id: randomUUID(),
+    amount: "120.50",
+  };
+  assert.equal(
+    (await register(db, { ...payload, amount: "0" }, reply)).status,
+    400,
+  );
+  const { entry } = await register(db, payload, reply);
+  assert.equal(rows.length, 1);
+  assert.equal(entry.amount, 120.5);
+  assert.equal(entry.phone, "");
+  assert.ok(entry.done);
+  assert.equal(entry.done, entry.created);
 });

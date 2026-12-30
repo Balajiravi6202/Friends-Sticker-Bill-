@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef, useMemo } from "react";
-import { QrCode, RefreshCw, Check, Download } from "lucide-react";
+import MobileField from "../MobileField.jsx";
+import { QrCode, RefreshCw, Check, Download, Clock } from "lucide-react";
 import { paymentQR } from "../Upi.jsx";
 import { online, send } from "../cloud.js";
 import { money } from "../shared/format.js";
@@ -44,7 +45,8 @@ function exportRows(items) {
 }
 function ShopQR({ amount }) {
   const payment = useMemo(
-    () => paymentQR({ num: "UPI", due: Number(amount) || 1 }),
+    () =>
+      paymentQR({ num: "UPI", due: Number(amount) }, { allowOpenAmount: true }),
     [amount],
   );
   if (!payment) return <small>Enable the shop UPI QR in Settings.</small>;
@@ -56,7 +58,7 @@ function ShopQR({ amount }) {
       <span>{payment.id}</span>
       <small>
         Scan in GPay or another UPI app
-        {payment.staticCode ? " and enter the amount" : ""}.
+        {payment.staticCode || !(amount > 0) ? " and enter the amount" : ""}.
       </small>
     </div>
   );
@@ -73,6 +75,27 @@ export default function QRPayments({ bills }) {
   const dialog = useRef(null);
   const autoName = useRef(false);
   const edit = !!draft.version;
+  const [pending, setPending] = useState(false);
+  const amountRef = useRef(null);
+  const validAmount = () => amountRef.current.reportValidity();
+  function startPending() {
+    if (!validAmount()) return;
+    setPending(true);
+    setMessage("");
+  }
+  function back() {
+    if (edit) choose(blank());
+    else {
+      setPending(false);
+      setDraft({
+        ...draft,
+        phone: "",
+        name: autoName.current ? "" : draft.name,
+      });
+      autoName.current = false;
+      setMessage("");
+    }
+  }
   const filtered = items.filter(
     (r) =>
       !!r.done === done &&
@@ -105,6 +128,7 @@ export default function QRPayments({ bills }) {
   }, []);
   function choose(item) {
     setDraft(item);
+    setPending(!!item.version);
     confirm(null);
     setMessage("");
     autoName.current = false;
@@ -142,14 +166,17 @@ export default function QRPayments({ bills }) {
       ]);
       if (action !== "registerDone" || draft._id === entry._id) {
         setDraft(blank());
+        setPending(false);
         autoName.current = false;
       }
       setDone(!!entry.done);
       search("");
-      setMessage(entry.done ? "Payment marked Done." : "Saved as Pending.");
+      setMessage(
+        money(entry.amount) +
+          (entry.done ? " · Payment saved" : " · Saved as Pending"),
+      );
     } catch (e) {
       setMessage(e.message);
-      window.scrollTo(0, 0);
     } finally {
       setBusy(false);
       confirm(null);
@@ -163,7 +190,7 @@ export default function QRPayments({ bills }) {
         <h1>QR Payments</h1>
         <button onClick={() => dialog.current.showModal()}>
           <QrCode />
-          Show QR
+          Full screen
         </button>
       </div>
       <dialog ref={dialog}>
@@ -175,17 +202,25 @@ export default function QRPayments({ bills }) {
           <ShopQR amount={draft.amount} />
         </section>
         <section>
-          <h2>{edit ? "Edit pending payment" : "New payment"}</h2>
+          <h2>
+            {pending
+              ? edit
+                ? "Edit pending payment"
+                : "Pending payment"
+              : "Record payment"}
+          </h2>
           <form
             onSubmit={(e) => {
               e.preventDefault();
-              save(draft, edit ? "registerEdit" : "registerNew");
+              if (pending) save(draft, edit ? "registerEdit" : "registerNew");
             }}
           >
             <fieldset disabled={busy}>
               <label>
                 Amount (₹)
                 <input
+                  ref={amountRef}
+                  inputMode="decimal"
                   type="number"
                   required
                   min="0.01"
@@ -198,9 +233,14 @@ export default function QRPayments({ bills }) {
                   }
                 />
               </label>
-              <label>
-                Customer name
+
+              {pending && (
+                <MobileField value={draft.phone} onChange={phoneChanged} />
+              )}
+              <details key={draft._id + pending} open={pending || !!draft.name}>
+                <summary>Customer name (optional)</summary>
                 <input
+                  aria-label="Customer name"
                   maxLength={80}
                   placeholder="Type name or paste GPay message"
                   onPaste={paste}
@@ -210,35 +250,49 @@ export default function QRPayments({ bills }) {
                     setDraft({ ...draft, name: e.target.value });
                   }}
                 />
-              </label>
-              <label>
-                Customer mobile (optional)
-                <input
-                  type="tel"
-                  placeholder="Add now or while pending"
-                  value={draft.phone}
-                  onChange={(e) => phoneChanged(e.target.value)}
-                />
-              </label>
-              <small>
-                Original QR payments do not send payer details to this page. A
-                matching mobile number fills a saved name.
-              </small>
-              <div className="qrActions">
-                <button className="primary">
-                  {edit ? "Save changes" : "Save as Pending"}
-                </button>
-                {edit && (
-                  <button type="button" onClick={() => choose(blank())}>
-                    Cancel
+              </details>
+              {pending ? (
+                <div className="qrDecision">
+                  <button type="submit" className="primary">
+                    {edit ? "Save changes" : "Save Pending"}
                   </button>
-                )}
-              </div>
+                  <button type="button" onClick={back}>
+                    Back
+                  </button>
+                </div>
+              ) : (
+                <>
+                  <div className="qrDecision">
+                    <button
+                      type="button"
+                      className="qrPaid"
+                      onClick={() => {
+                        if (validAmount()) save(draft, "registerPaid");
+                      }}
+                    >
+                      <Check />
+                      Payment Done
+                    </button>
+                    <button
+                      type="button"
+                      className="qrPending"
+                      onClick={startPending}
+                    >
+                      <Clock />
+                      Pending
+                    </button>
+                  </div>
+                  <small>
+                    Tap Payment Done only after you see the credit in GPay.
+                  </small>
+                </>
+              )}
             </fieldset>
+            <div role="status">{message}</div>
           </form>
         </section>
       </div>
-      <div role="status">{message}</div>
+
       <section>
         <div className="qrActions">
           {[false, true].map((tab) => (
@@ -281,7 +335,7 @@ export default function QRPayments({ bills }) {
             <div>
               <strong>{item.name || "Walk-in customer"}</strong>
               <small>
-                {item.phone || "No number"} · {stamp(item.created)}
+                {item.phone && item.phone + " · "} {stamp(item.created)}
               </small>
             </div>
             <b>{money(item.amount)}</b>

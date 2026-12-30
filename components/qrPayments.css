@@ -81,7 +81,9 @@
     gap: 0;
   }
   .qrRegister .qrColumns > section:first-child {
-    display: none;
+    display: block;
+    margin: 0;
+    padding: 10px;
   }
   .qrRegister .qrActions button {
     padding: 10px 9px;
@@ -89,5 +91,66 @@
   }
   .qrRegister .bizTitle {
     flex-wrap: wrap;
+  }
+}
+.qrDecision {
+  display: grid;
+  grid-template-columns: 1.35fr 1fr;
+  gap: 8px;
+}
+.qrDecision button {
+  min-height: 48px;
+  padding: 10px 5px;
+  font-size: 14px;
+  gap: 4px;
+}
+.qrDecision .qrPaid {
+  background: #00745c;
+  color: white;
+  border-color: #00745c;
+}
+.qrDecision .qrPending {
+  background: #fff3d8;
+  color: #854400;
+  border-color: #e9bc65;
+}
+.qrRegister summary {
+  cursor: pointer;
+  color: #46546a;
+  font-size: 14px;
+}
+.qrRegister details input {
+  margin-top: 8px;
+}
+.qrRegister .qrColumns > section:nth-child(2) {
+  align-self: center;
+}
+.qrRegister input[type="number"] {
+  font-weight: 700;
+  font-size: 23px;
+  height: 50px;
+}
+@media (max-width: 750px) {
+  .qrRegister .qrColumns .shopPay img {
+    width: min(62vw, 225px);
+  }
+  .qrRegister .qrColumns .shopPay {
+    gap: 1px;
+  }
+  .qrRegister .qrColumns section:nth-child(2) {
+    padding: 14px;
+    margin: 10px 0;
+  }
+  .qrRegister .qrColumns h2 {
+    display: none;
+  }
+  .qrRegister .bizTitle h1 {
+    font-size: 21px;
+  }
+  .qrRegister .bizTitle {
+    margin: 10px 0;
+  }
+  .qrRegister fieldset {
+    gap: 10px;
   }
 }

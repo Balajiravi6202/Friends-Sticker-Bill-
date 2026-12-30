@@ -127,6 +127,7 @@ export function makeHandler(getDB) {
         [
           "registerList",
           "registerNew",
+          "registerPaid",
           "registerEdit",
           "registerDone",
         ].includes(action)

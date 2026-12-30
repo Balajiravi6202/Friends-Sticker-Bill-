@@ -21,14 +21,15 @@ export function readReceiver() {
     return {};
   }
 }
-export function paymentQR(bill) {
+export function paymentQR(bill, { allowOpenAmount = false } = {}) {
   const p = readReceiver();
-  if (!p.enabled || !valid(p) || !(bill.due > 0)) return null;
+  if (!p.enabled || !valid(p) || (!allowOpenAmount && !(bill.due > 0)))
+    return null;
   const data = {
     pa: p.id,
     pn: p.name,
     tn: "Bill " + bill.num,
-    am: Number(bill.due).toFixed(2),
+    ...(bill.due > 0 ? { am: Number(bill.due).toFixed(2) } : {}),
     cu: "INR",
   };
   const url =

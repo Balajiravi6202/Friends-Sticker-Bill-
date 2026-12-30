@@ -88,6 +88,7 @@ test("shop login required for creating, reading and closing a customer QR", asyn
     "qrClose",
     "registerList",
     "registerNew",
+    "registerPaid",
     "registerEdit",
     "registerDone",
   ]) {

@@ -105,6 +105,6 @@ Each link accepts one submission for up to ten minutes. MongoDB uses an expiry i
 
 ## QR Payments
 
-Use **QR Payments → Show QR** for a direct UPI scan without a customer form. The shop QR uses the configured UPI receiver. For a static QR the customer enters the amount. Save the amount as Pending and add or edit a name and phone as needed. Pasting supported payment messages in the name field suggests a name and amount locally. Always check the merchant account before selecting Payment Done and confirming receipt.
+Open **QR Payments** to display the shop QR immediately. For a static QR the customer enters the amount in their UPI app. Enter the amount in billing and check the merchant account. **Payment Done** saves the receipt directly without a phone number. Choose **Pending** to collect a required Indian mobile number and save the outstanding payment. The optional name field also accepts supported GPay messages for local name and amount suggestions. No automatic bank verification is performed.
 
 This signed-in register uses a separate MongoDB collection, qrPayments. Refresh to see another device's changes. Use CSV for a separate export. Entries do not change invoice balances or daily invoice sales.
