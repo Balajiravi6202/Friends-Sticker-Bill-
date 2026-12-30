@@ -66,6 +66,9 @@ export default function BillSummary({ draft, change, amounts, actions }) {
             );
           })}
         </div>
+        {draft.mode === "UPI" && (
+          <small>Check the bank credit before entering a UPI payment. Leave it blank for a pending bill.</small>
+        )}
         <div className="paid">
           <Field
             {...binding}

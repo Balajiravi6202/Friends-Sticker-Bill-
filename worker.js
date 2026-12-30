@@ -87,6 +87,7 @@ export default {
         return json({ accepted: false }, 502);
       }
     }
+    if (path.startsWith("/api/")) return json({ error: "Unknown endpoint" }, 404);
     if (!Object.hasOwn(assets, path))
       return new Response("Not found", { status: 404 });
     if (path.endsWith(".png"))

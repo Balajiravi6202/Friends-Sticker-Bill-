@@ -257,8 +257,9 @@ export function Receipt({ bill: d, money, today, onSave }) {
             <span>Remaining {money(d.due - value)}</span>
           </p>
           <small>
-            Record money already received. This will update the invoice and
-            Excel totals.
+            {method === "UPI"
+              ? "Confirm the credit in your bank or UPI app before saving. This invoice is updated manually."
+              : "Record money already received. This will update the invoice and Excel totals."}
           </small>
           <div className="actions">
             <button type="button" onClick={() => toggle(false)}>
