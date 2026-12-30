@@ -1,4 +1,3 @@
-import { CheckoutButton } from "./Checkout.jsx";
 import React from "react";
 import {
   ReceiptText,
@@ -67,7 +66,6 @@ export default function BillSummary({ draft, change, amounts, actions }) {
             );
           })}
         </div>
-        <CheckoutButton draft={draft} due={due} change={change} />
         <div className="paid">
           <Field
             {...binding}
