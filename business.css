@@ -1,43 +1,3 @@
-header nav {
-  gap: 3px;
-}
-header nav button {
-  padding: 11px 10px;
-}
-@media (max-width: 1220px) {
-  header .shop {
-    display: none;
-  }
-}
-@media (max-width: 970px) {
-  header .bar {
-    flex-direction: column;
-    height: auto;
-    padding: 12px 0;
-    gap: 10px;
-  }
-  header nav {
-    display: grid;
-    grid-template-columns: repeat(7, minmax(0, 1fr));
-    margin: auto;
-    width: 100%;
-  }
-  header nav button {
-    padding: 10px 0;
-    font-size: 13px;
-  }
-}
-@media (max-width: 740px) {
-  header nav {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 3px;
-  }
-  header nav button {
-    flex-direction: row;
-    gap: 5px;
-    font-size: 13px;
-  }
-}
 .biz {
   padding-bottom: 44px;
   font-variant-numeric: tabular-nums;
@@ -361,20 +321,4 @@ header nav button {
 }
 .orders .counts button:last-child span:before {
   background: #008467;
-}
-
-@media (max-width: 1090px) and (min-width: 971px) {
-  header nav button {
-    padding: 10px 6px;
-    font-size: 13px;
-  }
-}
-@media (max-width: 740px) {
-  header nav {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-  }
-  header nav button {
-    flex-direction: column;
-    font-size: 12px;
-  }
 }

@@ -1,28 +1,3 @@
-.syncbar {
-  background: #122438;
-  color: white;
-  font-size: 13px;
-}
-.syncbar > div,
-.syncbar span {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-.syncbar span {
-  margin-right: auto;
-  color: #c0f7eb;
-}
-.syncbar button {
-  font-size: 13px;
-  padding: 10px 6px;
-  color: white;
-  background: transparent;
-  border: 0;
-}
-.syncbar button:hover {
-  background: #254860;
-}
 .signin,
 .syncOverlay {
   display: grid;
@@ -64,32 +39,10 @@
   line-height: 1.5;
   margin-bottom: 18px;
 }
-@media (max-width: 560px) {
-  .syncbar button svg {
-    display: none;
-  }
-  .syncbar > div {
-    gap: 2px;
-  }
-  .syncbar span,
-  .syncbar button {
-    font-size: 12px;
-  }
-  .syncbar span {
-    gap: 4px;
-  }
-}
 @media print {
-  .syncbar,
   .syncOverlay {
     display: none;
   }
-}
-.syncbar a {
-  color: white;
-  font-weight: 600;
-  font-size: 12px;
-  padding: 8px 4px;
 }
 .signin label {
   margin-top: 18px;

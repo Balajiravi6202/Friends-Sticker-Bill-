@@ -1,0 +1,256 @@
+.billingHead {
+  font-family: system-ui, sans-serif;
+  --ink: #102739;
+  --mint: #72efd3;
+}
+.brandBand {
+  isolation: isolate;
+  position: relative;
+  background: linear-gradient(111deg, #0d2033 10%, #10394a 68%, #096765);
+  color: white;
+  padding-bottom: 32px;
+  overflow: hidden;
+}
+.billingHead .inkLines {
+  position: absolute;
+  inset: 0 0 0 auto;
+  width: 76%;
+  height: 100%;
+  fill: none;
+  stroke: #69f8d5;
+  stroke-width: 0.8;
+  opacity: 0.24;
+  z-index: -1;
+  mask-image: linear-gradient(90deg, transparent, #000 46%, #000);
+}
+.brandRow,
+.brandText strong,
+.cloudState,
+.shopName,
+.accountActions,
+.accountActions a {
+  display: flex;
+  align-items: center;
+}
+.brandRow {
+  min-height: 90px;
+  gap: 12px;
+}
+.brandRow img {
+  border-radius: 15px;
+  box-shadow: 0 0 0 1px #ffffff24;
+}
+.brandText strong {
+  font-size: 22px;
+  letter-spacing: -0.85px;
+  line-height: 1.15;
+  font-weight: 750;
+}
+.cloudState {
+  color: #95f4de;
+  gap: 6px;
+  margin-top: 5px;
+  font-size: 12px;
+  font-weight: 550;
+}
+.cloudState.attention {
+  color: #ffdf9c;
+}
+.cloudState svg {
+  width: 16px;
+  height: 16px;
+}
+.shopName {
+  margin-left: 15px;
+  border-left: 1px solid #ffffff38;
+  padding: 7px 0 7px 24px;
+  gap: 9px;
+  font-size: 14px;
+  color: #e4f6f8;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.accountActions {
+  margin-left: auto;
+  gap: 7px;
+}
+.accountActions button,
+.accountActions a {
+  background: #09203388;
+  border: 1px solid #ffffff38;
+  gap: 7px;
+  color: #fff;
+  text-decoration: none;
+  font-size: 13px;
+  line-height: 1;
+  font-weight: 550;
+  border-radius: 12px;
+  min-height: 40px;
+  padding: 0 13px;
+}
+.accountActions :is(button, a):hover {
+  background: #18475c;
+}
+.billingHead .billNav {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  position: relative;
+  margin-top: -32px;
+  padding: 7px;
+  gap: 4px;
+  background: white;
+  border-radius: 19px;
+  box-shadow:
+    0 6px 20px #102b4110,
+    0 1px 3px #102b4112;
+}
+#moreBilling {
+  display: contents;
+}
+.billNav button {
+  color: #526375;
+  background: none;
+  gap: 8px;
+  min-height: 50px;
+  border: 0;
+  border-radius: 13px;
+  padding: 0;
+  font-weight: 600;
+  font-size: 14px;
+  transition:
+    background 0.16s,
+    color 0.16s;
+}
+.billNav button svg {
+  width: 20px;
+  height: 20px;
+}
+.billNav .shortLabel,
+.billNav .morePages {
+  display: none;
+}
+.billNav button:hover {
+  background: #edf7f6;
+  color: #064e4c;
+}
+.billNav button[aria-current],
+.billNav .morePages[data-selected="true"][aria-expanded="false"] {
+  background: var(--ink);
+  color: white;
+}
+.billNav button[aria-current] svg,
+.billNav .morePages[data-selected="true"] svg {
+  color: var(--mint);
+}
+.billingHead :is(button, a):focus-visible {
+  outline: 3px solid #f89358;
+  outline-offset: 1px;
+}
+@media (max-width: 1000px) {
+  .shopName {
+    display: none;
+  }
+  .billNav button {
+    flex-direction: column;
+    font-size: 12px;
+    gap: 5px;
+    min-height: 60px;
+  }
+}
+@media (max-width: 720px) {
+  .brandRow {
+    min-height: 76px;
+    gap: 9px;
+  }
+  .brandText strong {
+    font-size: 19px;
+    letter-spacing: -0.65px;
+  }
+  .brandRow img {
+    width: 42px;
+    height: 42px;
+    border-radius: 12px;
+  }
+  .cloudState {
+    font-size: 11px;
+    margin-top: 3px;
+  }
+  .accountActions span {
+    display: none;
+  }
+  .accountActions button,
+  .accountActions a {
+    padding: 0 10px;
+    min-width: 38px;
+    justify-content: center;
+  }
+  .accountActions {
+    gap: 5px;
+  }
+  .billingHead .billNav {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 2px;
+    padding: 5px;
+    border-radius: 17px;
+  }
+  .billNav .morePages {
+    display: flex;
+  }
+  .billNav .shortLabel {
+    display: inline;
+  }
+  .billNav .longLabel,
+  #moreBilling {
+    display: none;
+  }
+  #moreBilling.expanded {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    grid-column: 1/-1;
+    border-top: 1px solid #e2e9ee;
+    padding-top: 5px;
+    margin-top: 4px;
+  }
+  .billNav button {
+    font-size: clamp(10px, 2.95vw, 12px);
+    letter-spacing: -0.2px;
+    min-height: 58px;
+  }
+  .billNav button svg {
+    width: 21px;
+    height: 21px;
+  }
+  .billingHead .inkLines {
+    width: 87%;
+  }
+}
+@media (max-width: 365px) {
+  .brandRow {
+    gap: 6px;
+  }
+  .brandText strong {
+    font-size: 16px;
+  }
+  .brandRow img {
+    width: 36px;
+    height: 36px;
+  }
+  .accountActions button,
+  .accountActions a {
+    min-width: 34px;
+    padding: 0 6px;
+  }
+  .accountActions {
+    gap: 3px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .accountActions .rotating {
+    animation: billingRotate 1.1s linear infinite;
+  }
+  @keyframes billingRotate {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+}

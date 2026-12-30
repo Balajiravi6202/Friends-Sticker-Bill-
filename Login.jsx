@@ -1,16 +1,8 @@
+import { BillingAccount } from "./components/Header.jsx";
 import { downloadBlob } from "./shared/downloads.js";
 import InstallApp from "./InstallApp.jsx";
 import React, { useState, useEffect } from "react";
-import {
-  Layers,
-  Eye,
-  EyeOff,
-  Cloud,
-  CloudOff,
-  LogOut,
-  RefreshCw,
-  LockKeyhole,
-} from "lucide-react";
+import { Layers, Eye, EyeOff, LockKeyhole } from "lucide-react";
 import {
   request,
   activate,
@@ -241,53 +233,6 @@ export default function Login({ children }) {
     );
   return (
     <>
-      <div className="syncbar">
-        <div className="wrap">
-          {mode === "local" ? (
-            <>
-              <span>
-                <CloudOff />
-                Local · No cloud sync
-              </span>
-              <button onClick={exportLocal}>Backup data</button>
-            </>
-          ) : (
-            <>
-              <span>
-                <Cloud />
-                {pending ? "New records available" : "Cloud · Owner"}
-              </span>
-              <button onClick={() => load()} disabled={busy}>
-                <RefreshCw />
-                Refresh
-              </button>
-              <button onClick={() => preview(legacy())}>Import</button>
-              {site ? (
-                <a href="/signout-with-chatgpt?return_to=%2F" target="_top">
-                  Sign out
-                </a>
-              ) : (
-                <button
-                  disabled={busy}
-                  onClick={async () => {
-                    try {
-                      await request({ action: "logout" });
-                      close();
-                    } catch {
-                      alert(
-                        "Could not sign out. Connect to the internet and retry.",
-                      );
-                    }
-                  }}
-                >
-                  <LogOut />
-                  Sign out
-                </button>
-              )}
-            </>
-          )}
-        </div>
-      </div>
       {err && (
         <p className="wrap" role="alert">
           {err}
@@ -341,7 +286,28 @@ export default function Login({ children }) {
           </section>
         </div>
       )}
-      <React.Fragment key={generation}>{children}</React.Fragment>
+      <BillingAccount.Provider
+        key={generation}
+        value={{
+          local: mode === "local",
+          pending,
+          busy,
+          site,
+          backup: exportLocal,
+          refresh: () => load(),
+          importData: () => preview(legacy()),
+          signOut: async () => {
+            try {
+              await request({ action: "logout" });
+              close();
+            } catch {
+              alert("Could not sign out. Connect to the internet and retry.");
+            }
+          },
+        }}
+      >
+        {children}
+      </BillingAccount.Provider>
     </>
   );
 }
