@@ -82,7 +82,15 @@ test("shop login required for creating, reading and closing a customer QR", asyn
   const handler = makeHandler(async () => {
     throw Error("No database access expected");
   });
-  for (const action of ["qrStart", "qrStatus", "qrClose"]) {
+  for (const action of [
+    "qrStart",
+    "qrStatus",
+    "qrClose",
+    "registerList",
+    "registerNew",
+    "registerEdit",
+    "registerDone",
+  ]) {
     const status = await handler(
       { method: "POST", headers: { "x-friends": "1" }, body: { action } },
       { setHeader() {}, status: (n) => ({ json: () => n }) },

@@ -1,3 +1,4 @@
+import QRPayments from "./components/QRPayments.jsx";
 import { CustomerPay } from "./components/Checkout.jsx";
 import React, { useState } from "react";
 import { createRoot } from "react-dom/client";
@@ -93,6 +94,8 @@ function App() {
         );
       case "orders":
         return <Orders today={today()} money={money} />;
+      case "qrPayments":
+        return <QRPayments bills={bills} />;
       case "payments":
         return (
           <Payments all={bills} money={money} today={today()} open={openBill} />

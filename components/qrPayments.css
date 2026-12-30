@@ -1,0 +1,93 @@
+.qrRegister .qrColumns {
+  display: grid;
+  grid-template-columns: 1fr 1.3fr;
+  gap: 18px;
+}
+.qrRegister section {
+  min-width: 0;
+}
+.qrRegister fieldset {
+  border: 0;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+.qrRegister label {
+  margin: 0;
+}
+.qrRegister .shopPay {
+  display: grid;
+  justify-items: center;
+  gap: 5px;
+  overflow-wrap: anywhere;
+  text-align: center;
+}
+.qrRegister .shopPay img {
+  width: min(100%, 275px);
+  image-rendering: pixelated;
+}
+.qrRegister .shopPay b {
+  color: #007461;
+  font-size: 25px;
+}
+.qrRegister dialog {
+  margin: auto;
+  padding: 26px;
+  border: 0;
+  border-radius: 20px;
+  width: min(95vw, 430px);
+}
+.qrRegister dialog button {
+  margin: 16px auto 0;
+}
+.qrRegister dialog::backdrop {
+  background: #122438e8;
+}
+.qrRegister .qrRow,
+.qrRegister .qrActions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.qrRegister .qrRow {
+  padding: 16px 0;
+  border-bottom: 1px solid #d9e3eb;
+  justify-content: space-between;
+  overflow-wrap: anywhere;
+}
+.qrRegister .qrRow > div:first-child {
+  flex: 1;
+  min-width: 160px;
+}
+.qrRegister .qrRow b {
+  margin-right: 14px;
+}
+.qrRegister [type="search"] {
+  margin: 16px 0 4px;
+}
+.qrRegister [role="status"]:not(:empty) {
+  margin: 12px 0;
+  padding: 14px;
+  background: #fff5dc;
+  color: #65450c;
+  border-radius: 10px;
+}
+@media (max-width: 750px) {
+  .qrRegister .qrColumns {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+  .qrRegister .qrColumns > section:first-child {
+    display: none;
+  }
+  .qrRegister .qrActions button {
+    padding: 10px 9px;
+    font-size: 13px;
+  }
+  .qrRegister .bizTitle {
+    flex-wrap: wrap;
+  }
+}

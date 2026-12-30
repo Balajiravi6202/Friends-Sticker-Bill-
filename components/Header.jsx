@@ -1,6 +1,7 @@
 import React from "react";
 import {
   Layers,
+  QrCode,
   ReceiptText,
   ChartColumn,
   ClipboardList,
@@ -11,6 +12,7 @@ import {
 } from "lucide-react";
 const pages = [
   { id: "new", label: "New bill", icon: ReceiptText },
+  { id: "qrPayments", label: "QR Payments", icon: QrCode },
   { id: "sales", label: "Sales", icon: ChartColumn },
   { id: "orders", label: "Orders", icon: ClipboardList },
   { id: "history", label: "History", icon: History },

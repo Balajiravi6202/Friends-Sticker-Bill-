@@ -102,3 +102,9 @@ Run `npm ci`, then `npm test` and `npm run build` before pushing. Vercel uses th
 Sign in to cloud billing and enable UPI in Settings. Add items to a new bill with empty customer fields. Show **Customer QR** to the customer. Scan with a phone camera and open the link in the browser. The customer submits a name and mobile number, then taps **Pay now with UPI**. If the app does not open, use the displayed UPI ID. Check the merchant account before entering money received and saving the bill.
 
 Each link accepts one submission for up to ten minutes. MongoDB uses an expiry index on the separate checkout collection. Keep the QR open until the details appear. Saving the bill keeps the customer in history. No payment or phone ownership verification is performed.
+
+## QR Payments
+
+Use **QR Payments → Show QR** for a direct UPI scan without a customer form. The shop QR uses the configured UPI receiver. For a static QR the customer enters the amount. Save the amount as Pending and add or edit a name and phone as needed. Pasting supported payment messages in the name field suggests a name and amount locally. Always check the merchant account before selecting Payment Done and confirming receipt.
+
+This signed-in register uses a separate MongoDB collection, qrPayments. Refresh to see another device's changes. Use CSV for a separate export. Entries do not change invoice balances or daily invoice sales.

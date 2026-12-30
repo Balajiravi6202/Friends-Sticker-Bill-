@@ -1,3 +1,4 @@
+import { register } from "../qrRegister.js";
 import { checkout } from "../checkout.js";
 import { records } from "../records.js";
 import { MongoClient } from "mongodb";
@@ -122,6 +123,15 @@ export function makeHandler(getDB) {
         }))
       )
         return reply(401, { mode: "login" });
+      if (
+        [
+          "registerList",
+          "registerNew",
+          "registerEdit",
+          "registerDone",
+        ].includes(action)
+      )
+        return await register(db, req.body, reply);
       if (["qrStart", "qrStatus", "qrClose"].includes(action))
         return await checkout(db, req.body, reply);
       return reply(200, await records(db, req, action));
