@@ -105,4 +105,6 @@ Each link accepts one submission for up to ten minutes. MongoDB uses an expiry i
 
 ## QR Payments
 
-The shop UPI QR accepts payments directly. This register does not receive payment events from the bank. Check credits in the merchant account. Manual confirmations and transaction ID entry are disabled. Earlier Done records remain searchable and exportable. Pending records require a mobile number and stay pending until a provider integration can reconcile them. These entries remain separate from invoices and sales.
+Check the credit in GPay Business before using **Payment Done**. Enter the amount to record a new receipt without a phone number or transaction ID. For an outstanding amount, choose **Pending** and save the customer mobile number. To settle it later, choose **Payment Done** on the pending row and confirm **Yes, received**. This updates the original record and preserves the customer details.
+
+Confirmation is manual. The register receives no bank notifications. Existing transaction IDs remain searchable and exportable. QR records stay separate from invoice sales.

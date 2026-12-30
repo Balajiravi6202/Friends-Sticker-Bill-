@@ -167,26 +167,3 @@
   flex-basis: 100%;
   min-width: 0;
 }
-.qrSetup {
-  display: grid;
-  gap: 16px;
-}
-.qrSetup p,
-.qrSetup h2 {
-  margin: 0;
-}
-.qrSetup > div {
-  padding: 14px;
-  background: #fff4dc;
-  border-radius: 12px;
-  color: #744210;
-}
-.qrSetup small {
-  display: block;
-  margin-top: 6px;
-}
-.qrSetup .qrPending {
-  background: #122438;
-  color: white;
-  min-height: 46px;
-}

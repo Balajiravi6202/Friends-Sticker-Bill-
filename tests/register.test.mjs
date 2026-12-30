@@ -22,7 +22,7 @@ test("customer lookup uses a unique match only", () => {
     "",
   );
 });
-test("pending records require a phone and cannot be manually confirmed", async () => {
+test("pending records require a phone and can only be settled once", async () => {
   let row;
   const collection = {
     insertOne(entry) {
@@ -61,9 +61,11 @@ test("pending records require a phone and cannot be manually confirmed", async (
   assert.equal(edit.entry.done, null);
 
   assert.equal((await call("registerEdit", 1, "9876543210")).status, 409);
-  for (const action of ["registerPaid", "registerDone"])
-    assert.equal((await call(action, 2, "9876543210")).status, 403);
-  assert.equal(row.done, null);
+  assert.equal((await call("registerDone", 1)).status, 409);
+  const settled = await call("registerDone", 2);
+  assert.ok(settled.entry.done);
+  assert.equal(settled.entry.phone, "9876543210");
+  assert.equal((await call("registerDone", 3)).status, 409);
 });
 test("past verified or manually confirmed rows remain readable and cannot be edited", async () => {
   const original = {
@@ -89,4 +91,24 @@ test("past verified or manually confirmed rows remain readable and cannot be edi
     );
   assert.deepEqual((await call("registerList")).items, [original]);
   assert.equal((await call("registerEdit")).status, 409);
+});
+test("confirmed receipt can be created directly without a phone or prior pending row", async () => {
+  const rows = [];
+  const db = { db: { collection: () => ({ insertOne: (r) => rows.push(r) }) } };
+  const reply = (status, data) => ({ status, ...data });
+  const payload = {
+    action: "registerPaid",
+    id: randomUUID(),
+    amount: "120.50",
+  };
+  assert.equal(
+    (await register(db, { ...payload, amount: "0" }, reply)).status,
+    400,
+  );
+  const { entry } = await register(db, payload, reply);
+  assert.equal(rows.length, 1);
+  assert.equal(entry.amount, 120.5);
+  assert.equal(entry.phone, "");
+  assert.ok(entry.done);
+  assert.equal(entry.done, entry.created);
 });

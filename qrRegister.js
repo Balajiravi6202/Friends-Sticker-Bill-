@@ -16,29 +16,33 @@ export async function register(db, body, reply) {
       .toArray();
     return reply(200, { items });
   }
-  // No browser action can confirm an incoming bank credit.
-  if (!["registerNew", "registerEdit"].includes(action))
-    return reply(403, { error: "Manual payment confirmation is disabled." });
+  // Only the signed-in merchant can record a receipt.
+  if (
+    !["registerNew", "registerEdit", "registerPaid", "registerDone"].includes(
+      action,
+    )
+  )
+    return reply(403, { error: "Unknown payment action." });
   if (typeof id !== "string" || !/^[a-f0-9-]{36}$/.test(id))
     return reply(400, { error: "Invalid payment ID." });
   let fields;
   try {
-    fields = paymentFields(body);
+    if (action !== "registerDone") fields = paymentFields(body);
   } catch (e) {
     return reply(400, { error: e.message });
   }
   const now = new Date().toISOString();
-  if (!fields.phone)
+  if ((action === "registerNew" || action === "registerEdit") && !fields.phone)
     return reply(400, {
       error: "A mobile number is required for pending payments.",
     });
   try {
-    if (action === "registerNew") {
+    if (action === "registerNew" || action === "registerPaid") {
       const entry = {
         _id: id,
         ...fields,
         created: now,
-        done: null,
+        done: action === "registerPaid" ? now : null,
         version: 1,
       };
       await rows.insertOne(entry);
@@ -49,7 +53,7 @@ export async function register(db, body, reply) {
     const entry = await rows.findOneAndUpdate(
       { _id: id, version: body.version, done: null },
       {
-        $set: fields,
+        $set: action === "registerDone" ? { done: now } : fields,
         $inc: { version: 1 },
       },
       { returnDocument: "after" },
