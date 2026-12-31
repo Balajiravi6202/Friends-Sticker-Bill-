@@ -1,3 +1,4 @@
+import ShopAssistant from "./ShopAssistant.jsx";
 import React from "react";
 import {
   RefreshCw,
@@ -174,6 +175,7 @@ export default function Header({ page, navigate, shop }) {
         </button>
         <div id="moreBilling" className={expanded ? "expanded" : ""}>
           {pages.slice(4).map(tab)}
+          <ShopAssistant pending={account.pending} />
         </div>
       </nav>
     </header>

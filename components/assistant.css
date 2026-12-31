@@ -1,0 +1,262 @@
+.billNav button.saLauncher {
+  color: #006b59;
+  background: #dcf8ee;
+}
+.saDialog {
+  width: min(490px, 96vw);
+  max-width: 96vw;
+  max-height: 96dvh;
+  border: 0;
+  border-radius: 24px;
+  padding: 0;
+  color: #102d40;
+  background: #f3f7fa;
+  box-shadow: 0 20px 90px #00182b55;
+}
+.saDialog::backdrop {
+  background: #07192c99;
+  backdrop-filter: blur(3px);
+}
+.saLayout {
+  display: flex;
+  flex-direction: column;
+  height: min(680px, 94dvh);
+  line-height: 1.6;
+}
+.saDialog button {
+  padding: 9px;
+  white-space: normal;
+}
+.saBar,
+.saRow,
+.saBottom form,
+.saShortcuts {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.saBar {
+  padding: 18px;
+  background: linear-gradient(115deg, #10283f, #105158);
+  color: white;
+}
+.saBar button,
+.saIcon {
+  background: #ffffff13;
+  color: inherit;
+  border: 0;
+  border-radius: 12px;
+}
+.saIcon {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  color: #87f1cd;
+}
+.saIcon svg {
+  width: 24px;
+  height: 24px;
+}
+.saBar > div:nth-child(2) {
+  flex: 1;
+}
+#saTitle {
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1.25;
+}
+.saBar small {
+  color: #b4eee2;
+  font-size: 12px;
+}
+.saBody {
+  flex: 1;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  position: relative;
+  padding: 18px;
+  overflow-wrap: anywhere;
+}
+.saHello {
+  color: #00715f;
+  font-size: 24px;
+  font-weight: bold;
+  margin: 8px 0;
+}
+.saPrompts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin: 20px 0;
+}
+.saPrompts button {
+  display: block;
+  text-align: left;
+  line-height: 1.7;
+  font-size: 12px;
+  font-weight: 500;
+  border: 1px solid #dbe6ed;
+  padding: 14px;
+  border-radius: 16px;
+  box-shadow: 0 3px 5px #24466906;
+}
+.saPrompts button span {
+  display: block;
+  font-size: 15px;
+  font-weight: bold;
+  margin: 5px 0;
+}
+.saPrompts svg {
+  padding: 7px;
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  background: #dcf8ee;
+  color: #006b59;
+}
+.saPrompts button:nth-child(2) svg {
+  background: #fff0d9;
+  color: #aa5108;
+}
+.saPrompts button:nth-child(3) svg {
+  background: #e2efff;
+  color: #155dae;
+}
+.saPrompts button:nth-child(4) svg {
+  background: #eee7ff;
+  color: #7341bc;
+}
+.saDialog small,
+.saReply time {
+  display: block;
+  font-size: 12px;
+}
+.saBody small,
+.saReply time {
+  color: #526a7b;
+}
+.saTurn {
+  margin-bottom: 18px;
+}
+.saQuestion {
+  background: #105158;
+  color: white;
+  border-radius: 17px 17px 3px 17px;
+  margin: 0 0 13px auto;
+  padding: 10px 14px;
+  width: fit-content;
+  max-width: 90%;
+  font-size: 13px;
+}
+.saReply {
+  background: white;
+  padding: 16px;
+  border-radius: 3px 16px 16px;
+  max-width: 96%;
+  border: 1px solid #dde8ed;
+}
+.saAmount {
+  font-weight: 750;
+  font-size: 24px;
+  color: #007460;
+  margin: 4px 0;
+}
+.saLabel {
+  font-weight: bold;
+}
+.saRow {
+  justify-content: space-between;
+  border-top: 1px solid #e5edf3;
+  padding: 9px 0;
+}
+.saRow > div {
+  min-width: 0;
+}
+.saRow b {
+  font-variant-numeric: tabular-nums;
+}
+.saReply > small {
+  margin-top: 8px;
+}
+.saBottom {
+  background: white;
+  padding: 12px;
+  border-top: 1px solid #dce7ec;
+}
+.saBottom form {
+  background: #f1f5f7;
+  padding: 6px;
+  border-radius: 16px;
+}
+.saBottom input {
+  flex: 1;
+  min-width: 0;
+  background: none;
+  border: none;
+  padding: 9px;
+  font-size: 16px;
+}
+.saBottom form button {
+  background: #006e5e;
+  color: white;
+  border: none;
+  border-radius: 12px;
+}
+.saBottom button:disabled {
+  opacity: 0.5;
+}
+.saShortcuts {
+  overflow: auto;
+  padding-bottom: 10px;
+  gap: 6px;
+}
+.saShortcuts button {
+  flex: none;
+  font-size: 12px;
+  border-radius: 20px;
+  padding: 7px 10px;
+  color: #085d54;
+}
+body:has(.saDialog[open]) {
+  overflow: hidden;
+}
+@media (max-width: 520px) {
+  .saDialog {
+    border-radius: 20px 20px 0 0;
+    margin: auto auto 0;
+    max-width: 100%;
+    width: 100%;
+  }
+  .saBody,
+  .saBar {
+    padding: 13px;
+  }
+  .saPrompts button {
+    padding: 11px;
+  }
+  .saLayout {
+    height: 90dvh;
+  }
+  .saBottom {
+    padding-bottom: max(12px, env(safe-area-inset-bottom));
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .saDialog[open],
+  .saTurn {
+    animation: saEnter 0.18s ease-out;
+  }
+  @keyframes saEnter {
+    from {
+      opacity: 0;
+      transform: translateY(10px);
+    }
+  }
+}
+@media print {
+  .saDialog[open],
+  .saDialog::backdrop {
+    display: none;
+  }
+}
