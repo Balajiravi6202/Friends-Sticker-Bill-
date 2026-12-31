@@ -22,6 +22,40 @@ function exportLocal() {
     "Friends-private-backup.json",
   );
 }
+function OpeningScreen() {
+  return (
+    <main className="billingSplash">
+      <div role="status" aria-label="Opening Friends Billing">
+        <svg viewBox="0 0 160 160" aria-hidden="true">
+          <defs>
+            <linearGradient id="printerShell" x2="0" y2="1">
+              <stop stopColor="#86f3d9" />
+              <stop offset="1" stopColor="#23b6a4" />
+            </linearGradient>
+            <clipPath id="receiptSlot">
+              <rect x="35" y="0" width="90" height="105" />
+            </clipPath>
+          </defs>
+          <rect x="19" y="74" width="122" height="64" rx="19" fill="#08766f" />
+          <rect x="19" y="68" width="122" height="64" rx="19" fill="url(#printerShell)" />
+          <circle cx="123" cy="83" r="4" fill="#fff" />
+          <rect x="32" y="98" width="96" height="12" rx="6" fill="#0c3543" />
+          <g clipPath="url(#receiptSlot)">
+            <g className="billingSlip">
+              <path fill="white" d="M42 108V14l9 5 10-5 10 5 9-5 9 5 10-5 10 5 9-5v94z" />
+              <image href="/icon.svg" x="51" y="28" width="28" height="28" />
+              <path d="M87 36h20M87 46h13M54 66h52M54 76h32m12 0h8" stroke="#9ab2bf" strokeWidth="4" strokeLinecap="round" />
+              <path d="M54 90h24m14 0h14" stroke="#008779" strokeWidth="5" strokeLinecap="round" />
+            </g>
+          </g>
+        </svg>
+        <div>Friends <span>Billing</span></div>
+        <div className="billingTrack" aria-hidden="true" />
+      </div>
+    </main>
+  );
+}
+
 export default function Login({ children }) {
   const [visible, toggle] = useState(false);
   const [site, privateSite] = useState(false);
@@ -157,6 +191,7 @@ export default function Login({ children }) {
       alert("Choose a valid Friends private backup.");
     }
   }
+  if (mode === "loading") return <OpeningScreen />;
   if (mode !== "cloud" && mode !== "local")
     return (
       <main className="signin">
@@ -167,9 +202,7 @@ export default function Login({ children }) {
             </i>
             Friends Billing
           </strong>
-          {mode === "loading" ? (
-            <p>Checking your account…</p>
-          ) : mode === "error" ? (
+          {mode === "error" ? (
             <button onClick={() => load()}>Retry connection</button>
           ) : (
             <form

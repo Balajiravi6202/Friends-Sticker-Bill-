@@ -77,3 +77,54 @@
   border-radius: 8px;
   background: #ffede7;
 }
+
+.billingSplash {
+  display: grid;
+  place-items: center;
+  min-height: 100vh;
+  min-height: 100dvh;
+  padding: 24px 12px;
+  text-align: center;
+  background: radial-gradient(ellipse at 50% 42%, #104956, #10263b 66%, #0b1c2e);
+  color: #fff;
+  font: 750 clamp(25px, 7vw, 32px)/1.2 system-ui, sans-serif;
+  letter-spacing: -1px;
+}
+.billingSplash span { color: #80f0d4; }
+.billingSplash svg {
+  display: block;
+  width: 144px;
+  height: 144px;
+  margin: 0 auto 4px;
+  filter: drop-shadow(0 10px 14px #001d2b55);
+}
+.billingTrack {
+  width: 116px;
+  height: 4px;
+  margin: 24px auto 0;
+  border-radius: 6px;
+  overflow: hidden;
+  background: #ffffff26;
+}
+.billingTrack::after {
+  content: "";
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: #80f0d4;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .billingSlip { animation: printSlip 2s ease-in-out infinite; }
+  .billingTrack::after {
+    width: 42%;
+    animation: billingSweep 1s ease-in-out infinite alternate;
+  }
+  @keyframes printSlip {
+    0%, 100% { transform: translateY(52px); }
+    24% { transform: translateY(26px); }
+    48%, 78% { transform: translateY(0); }
+  }
+  @keyframes billingSweep {
+    to { transform: translateX(138%); }
+  }
+}
