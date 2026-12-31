@@ -89,11 +89,12 @@ export default function ShopAssistant({ pending }) {
       <button
         type="button"
         className="saLauncher"
+        aria-label="Assistant"
+        title="Assistant"
         aria-haspopup="dialog"
         onClick={() => dialog.current.showModal()}
       >
-        <MessagesSquare />
-        Assistant
+        <MessagesSquare aria-hidden="true" />
       </button>
       {createPortal(
         <dialog

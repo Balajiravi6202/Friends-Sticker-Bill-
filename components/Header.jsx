@@ -176,8 +176,8 @@ export default function Header({ page, navigate, shop }) {
         <div id="moreBilling" className={expanded ? "expanded" : ""}>
           {pages.slice(4).map(tab)}
         </div>
-        <ShopAssistant pending={account.pending} />
       </nav>
+      <ShopAssistant pending={account.pending} />
     </header>
   );
 }
