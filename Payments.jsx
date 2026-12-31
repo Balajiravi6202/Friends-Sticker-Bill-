@@ -1,3 +1,4 @@
+import OwnerGate from "./components/OwnerGate.jsx";
 import { toPaise } from "./shared/format.js";
 import { downloadCsv } from "./shared/downloads.js";
 import React, { useState } from "react";
@@ -64,46 +65,48 @@ export function Payments({ all, open, money, today }) {
   const daily = payments.filter((r) => r.date === today);
   return (
     <div className="pay">
-      <div className="bar tools">
-        <h1>Payments</h1>
-        <button disabled={!payments.length} onClick={() => exportLog(payments)}>
-          <Download />
-          Payment CSV
-        </button>
-      </div>
-      <div className="pCards">
-        {[
-          [
-            Wallet,
-            "Outstanding",
-            sum(due, "due"),
-            due.length + (due.length === 1 ? " open bill" : " open bills"),
-          ],
-          [
-            ArrowDownLeft,
-            "Received today",
-            sum(daily, "amount"),
-            daily.length + (daily.length === 1 ? " payment" : " payments"),
-          ],
-          [
-            Clock3,
-            "30+ days unpaid",
-            sum(older, "due"),
-            older.length +
-              (older.length === 1 ? " bill" : " bills") +
-              " by invoice date",
-          ],
-        ].map(([Icon, title, total, sub]) => (
-          <div key={title}>
-            <strong>
-              <Icon />
-              {title}
-            </strong>
-            <h2>{money(total)}</h2>
-            <small>{sub}</small>
-          </div>
-        ))}
-      </div>
+      <h1>Payments</h1>
+      <OwnerGate label="Payment totals">
+        <div className="bar tools">
+          <button disabled={!payments.length} onClick={() => exportLog(payments)}>
+            <Download />
+            Payment CSV
+          </button>
+        </div>
+        <div className="pCards">
+          {[
+            [
+              Wallet,
+              "Outstanding",
+              sum(due, "due"),
+              due.length + (due.length === 1 ? " open bill" : " open bills"),
+            ],
+            [
+              ArrowDownLeft,
+              "Received today",
+              sum(daily, "amount"),
+              daily.length + (daily.length === 1 ? " payment" : " payments"),
+            ],
+            [
+              Clock3,
+              "30+ days unpaid",
+              sum(older, "due"),
+              older.length +
+                (older.length === 1 ? " bill" : " bills") +
+                " by invoice date",
+            ],
+          ].map(([Icon, title, total, sub]) => (
+            <div key={title}>
+              <strong>
+                <Icon />
+                {title}
+              </strong>
+              <h2>{money(total)}</h2>
+              <small>{sub}</small>
+            </div>
+          ))}
+        </div>
+      </OwnerGate>
       <section>
         <div className="pSearch">
           <label>

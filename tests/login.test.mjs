@@ -61,6 +61,32 @@ test("owner email, password, session, version checks and sign out", async () => 
   const first = await call({ ...login, email: " SHOP@EXAMPLE.COM " });
   assert.equal(first.status, 200);
   const second = await call(login);
+  const pin = String(Math.floor(Math.random() * 900000) + 100000);
+  const verify = { action: "pinVerify", pin };
+  const setupPin = { action: "pinSetup", password, pin };
+  const status = { action: "pinStatus" };
+  assert.equal((await call(setupPin)).status, 401);
+  assert.equal((await call(verify, first.cookie)).status, 409);
+  assert.deepEqual((await call(status, first.cookie)).data, { configured: false });
+  assert.equal((await call({ ...setupPin, pin: "bad" }, first.cookie)).status, 400);
+  assert.equal((await call({ ...setupPin, password: "bad" }, first.cookie)).status, 403);
+  assert.deepEqual((await call(setupPin, first.cookie)).data, { verified: true });
+  assert.equal((await call(setupPin, first.cookie)).status, 409);
+  assert.deepEqual((await call(status, second.cookie)).data, { configured: true });
+  assert.equal(db.docs.get("private:owner-pin").pin, undefined);
+  assert.equal((await call({ ...verify, pin: "000000" }, first.cookie)).status, 403);
+  assert.deepEqual((await call(verify, second.cookie)).data, { verified: true });
+  const now = Date.now;
+  try {
+    Date.now = () => 1800000000000;
+    for (let i = 0; i < 5; i++)
+      assert.equal((await call({ ...verify, pin: "000000" }, second.cookie)).status, 403);
+    assert.equal((await call(verify, first.cookie)).status, 429);
+    Date.now = () => 1800000600000;
+    assert.equal((await call(verify, first.cookie)).status, 200);
+  } finally {
+    Date.now = now;
+  }
   const body = {
     action: "patch",
     version: 0,

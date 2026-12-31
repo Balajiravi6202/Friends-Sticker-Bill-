@@ -1,3 +1,4 @@
+import OwnerGate from "./components/OwnerGate.jsx";
 import QRPayments from "./components/QRPayments.jsx";
 import { CustomerPay } from "./components/Checkout.jsx";
 import React, { useState } from "react";
@@ -39,6 +40,7 @@ function App() {
   const customers = useCustomers(bills, draft, change);
 
   function navigate(id) {
+    window.dispatchEvent(new Event("billingLock"));
     setPage(id);
     setView(null);
   }
@@ -83,14 +85,16 @@ function App() {
     switch (page) {
       case "sales":
         return (
-          <DailySales
-            all={bills}
-            money={money}
-            date={reportDate}
-            choose={setReportDate}
-            today={today()}
-            open={openBill}
-          />
+          <OwnerGate label="Sales">
+            <DailySales
+              all={bills}
+              money={money}
+              date={reportDate}
+              choose={setReportDate}
+              today={today()}
+              open={openBill}
+            />
+          </OwnerGate>
         );
       case "orders":
         return <Orders today={today()} money={money} />;

@@ -1,3 +1,4 @@
+import OwnerGate from "./OwnerGate.jsx";
 import React from "react";
 import { Download } from "lucide-react";
 import Workbook from "../Workbook.jsx";
@@ -42,12 +43,14 @@ export default function BillHistory({ all, q, search, show, onMerge }) {
     <>
       <div className="bar tools">
         <h1>Bill history</h1>
+      </div>
+      <OwnerGate label="CSV & Excel">
         <button onClick={csv}>
           <Download />
           Export CSV
         </button>
-      </div>
-      <Workbook all={all} line={line} onMerge={onMerge} />
+        <Workbook all={all} line={line} onMerge={onMerge} />
+      </OwnerGate>
       <section>
         <input
           placeholder="Search customer, phone, date or bill number"

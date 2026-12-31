@@ -1,3 +1,4 @@
+import { ownerPin } from "../ownerPin.js";
 import { register } from "../qrRegister.js";
 import { checkout } from "../checkout.js";
 import { records } from "../records.js";
@@ -123,6 +124,8 @@ export function makeHandler(getDB) {
         }))
       )
         return reply(401, { mode: "login" });
+      if (["pinStatus", "pinSetup", "pinVerify"].includes(action))
+        return await ownerPin(db, req.body, password, reply);
       if (
         [
           "registerList",

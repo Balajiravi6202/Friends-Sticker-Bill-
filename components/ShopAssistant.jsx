@@ -1,3 +1,4 @@
+import OwnerGate from "./OwnerGate.jsx";
 import React, { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import {
@@ -64,6 +65,7 @@ export default function ShopAssistant({ pending }) {
   }, [turns]);
   function ask(question) {
     if (!question.trim()) return;
+    window.dispatchEvent(new Event("billingLock"));
     let result;
     try {
       result = answer(question, {
@@ -92,7 +94,10 @@ export default function ShopAssistant({ pending }) {
         aria-label="Assistant"
         title="Assistant"
         aria-haspopup="dialog"
-        onClick={() => dialog.current.showModal()}
+        onClick={() => {
+          window.dispatchEvent(new Event("billingLock"));
+          dialog.current.showModal();
+        }}
       >
         <MessagesSquare aria-hidden="true" />
       </button>
@@ -149,7 +154,15 @@ export default function ShopAssistant({ pending }) {
                   <small>“Nethu UPI collection” · “This month sales”</small>
                 </div>
               ) : (
-                turns.map((t) => <Result item={t} key={t.id} />)
+                turns.map((t) =>
+                  t.result.value && t.result.title !== "டெலிவரி" ? (
+                    <OwnerGate key={t.id} label={t.result.title}>
+                      <Result item={t} />
+                    </OwnerGate>
+                  ) : (
+                    <Result item={t} key={t.id} />
+                  )
+                )
               )}
             </div>
             <div className="saBottom">
