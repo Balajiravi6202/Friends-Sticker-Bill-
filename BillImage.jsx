@@ -5,10 +5,10 @@ import { Download, Share2 } from "lucide-react";
 import { phone } from "./mobile.js";
 export { phone };
 
-const ink = "#122438",
+const ink = "#102e43",
   muted = "#516375",
   coral = "#ff623c",
-  teal = "#006e5b",
+  teal = "#007365",
   white = "#fff";
 export function paint(d, money, line) {
   const canvas = document.createElement("canvas"),
@@ -76,6 +76,13 @@ export function paint(d, money, line) {
     else c.rect(x, y, w, h);
     c.fill();
   }
+  function blend(x, y, w, from, to) {
+    const g = c.createLinearGradient(x, y, x + w, y);
+    g.addColorStop(0, from);
+    g.addColorStop(1, to);
+    return g;
+  }
+  const outstanding = Number(d.due) > 0;
   const rule = (y) => box(60, y, 960, 2, "#e0e7ea");
   const contact = [d.shop.phone, d.shop.address]
     .filter(Boolean)
@@ -83,19 +90,22 @@ export function paint(d, money, line) {
   if (contact)
     for (const s of wrap(contact, 29, 955))
       add(44, (y) => label(s, 60, y + 30, 29, muted));
-  add(69, (y) => label("BILLED TO", 60, y + 48, 25, teal, true), 60);
+  add(76, (y) => {
+    label("BILLED TO", 60, y + 51, 26, teal, true);
+    const state = outstanding ? (+d.paid > 0 ? "PART PAID" : "UNPAID") : "PAID IN FULL";
+    box(742, y + 11, 278, 56, outstanding ? "#fff0e3" : "#d6f8ee", 28);
+    const color = outstanding ? "#a43d0a" : teal;
+    box(769, y + 31, 16, 16, color, 8);
+    label(state, 802, y + 49, 27, color, true, false, 198);
+  }, 60);
   for (const s of wrap(d.name || "Walk-in customer", 38, 950, true))
     add(55, (y) => label(s, 60, y + 38, 38, ink, true));
   if (d.phone) add(48, (y) => label(d.phone, 60, y + 32, 30, muted));
-  add(
-    114,
-    (y) => {
-      box(48, y + 25, 984, 70, "#eaf0f4", 15);
-      label("ITEM  /  DETAILS", 78, y + 70, 26, muted, true);
-      label("AMOUNT", 1000, y + 70, 26, muted, true, true);
-    },
-    118,
-  );
+  function tableHeader(y) {
+    box(48, y + 25, 984, 70, ink, 16);
+    label("ITEMS & SERVICES", 78, y + 70, 27, white, true);
+    label("AMOUNT", 1000, y + 70, 27, white, true, true);
+  }
   d.items.forEach((i, k) => {
     const description =
       i.unit === "Piece"
@@ -110,21 +120,27 @@ export function paint(d, money, line) {
           "   ·   " +
           money(i.rate) +
           "/sq ft";
-    wrap(i.name.trim(), 37, 614, true).forEach((s, j) =>
+    const names = wrap(i.name.trim(), 37, 565, true);
+    const details = wrap(description, 30, 878);
+    const itemHeight = names.length * 55 + details.length * 46 + 42;
+    if (!k || height + itemHeight > 2400)
+      add(114, tableHeader, Math.min(itemHeight, 2286));
+    names.forEach((s, j) =>
       add(
         55,
         (y) => {
           if (!j) {
-            label(String(k + 1).padStart(2, "0"), 60, y + 39, 25, teal, true);
+            box(59, y + 2, 54, 48, "#e3f6f1", 12);
+            label(String(k + 1).padStart(2, "0"), 69, y + 36, 27, teal, true, false, 36);
             label(money(line(i)), 1016, y + 40, 37, ink, true, true, 288);
           }
-          label(s, 120, y + 39, 37, ink, true, false, 615);
+          label(s, 136, y + 39, 37, ink, true, false, 565);
         },
         50,
       ),
     );
-    for (const s of wrap(description, 30, 886))
-      add(46, (y) => label(s, 120, y + 30, 30, muted));
+    for (const s of details)
+      add(46, (y) => label(s, 136, y + 33, 30, muted));
     add(42, (y) => rule(y + 17));
   });
   const sums = [["Subtotal", money(d.sub)]];
@@ -138,22 +154,16 @@ export function paint(d, money, line) {
       y += 59;
     }
     y += 12;
-    box(48, y, 984, 273, ink, 30);
-    label("Total", 86, y + 77, 47, white, true);
-    label(money(d.total), 992, y + 77, 54, white, true, true, 648);
-    box(86, y + 105, 908, 2, "#425468");
-    label("Received · " + d.mode, 86, y + 164, 33, "#d0dce6");
-    label(money(d.paid), 992, y + 164, 35, white, true, true, 543);
-    const accent = d.due ? "#ffac84" : "#76eed2";
-    label(
-      d.due ? "Balance due" : "Paid in full",
-      86,
-      y + 231,
-      36,
-      accent,
-      true,
-    );
-    label(money(d.due), 992, y + 231, 39, accent, true, true, 548);
+    box(48, y, 984, 273, "#edf5f6", 25);
+    box(48, y, 984, 107, blend(48, y, 984, "#083b4c", "#007467"), 25);
+    label("Grand total", 82, y + 70, 41, white, true);
+    label(money(d.total), 996, y + 72, 54, white, true, true, 633);
+    label("Received · " + d.mode, 82, y + 162, 32, muted, false, false, 405);
+    label(money(d.paid), 996, y + 162, 35, ink, true, true, 485);
+    box(82, y + 185, 914, 2, "#d3e3e6");
+    const accent = outstanding ? "#b63c15" : teal;
+    label("Balance due", 82, y + 240, 35, accent, true);
+    label(money(d.due), 996, y + 240, 41, accent, true, true, 565);
     if (pay) {
       y += 298;
       box(48, y, 984, 368, "#eaf6f4", 26);
@@ -197,28 +207,35 @@ export function paint(d, money, line) {
     canvas.height = rows.reduce((h, r) => h + r.h, 413);
     const H = canvas.height;
     box(0, 0, 1080, H, white);
-    box(0, 0, 1080, 246, ink);
-    for (let i = 0; i < 3; i++) {
-      c.save();
-      c.translate(108, 112 - i * 19);
-      c.scale(1, 0.53);
-      c.rotate(Math.PI / 4);
-      box(-35, -35, 70, 70, ["#69e2cc", white, coral][i], 8);
-      c.restore();
+    box(0, 0, 1080, 254, blend(0, 0, 1080, "#0c243c", "#05675f"));
+    c.save();
+    c.strokeStyle = "#8ffce331";
+    c.lineWidth = 2;
+    for (let k = 0; k < 16; k++) {
+      c.beginPath();
+      c.moveTo(430 + k * 22, 255);
+      c.bezierCurveTo(815, 214 - k * 8, 870 + k * 12, 40, 1080, 18 - k * 9);
+      c.stroke();
     }
-    label(d.shop.name, 186, 109, 52, white, true, false, 832);
-    label("INVOICE   /   " + d.num, 60, 199, 31, "#86efd8", true);
-    label(
-      d.date.split("-").reverse().join(" / "),
-      1016,
-      199,
-      31,
-      white,
-      true,
-      true,
-    );
-    box(0, 246, 780, 9, coral);
-    box(780, 246, 300, 9, "#69e2cc");
+    c.restore();
+    // Folded sticker mark, drawn locally so exported bills need no image request.
+    box(58, 43, 90, 90, coral, 23);
+    box(79, 63, 49, 11, white);
+    box(79, 73, 12, 40, white);
+    box(90, 83, 28, 10, white);
+    c.beginPath();
+    c.moveTo(116, 133);
+    c.lineTo(116, 101);
+    c.lineTo(148, 101);
+    c.fillStyle = "#ffcfaf";
+    c.fill();
+    label(d.shop.name, 174, 105, 51, white, true, false, 844);
+    box(60, 160, 960, 2, "#ffffff40");
+    label("INVOICE", 60, 219, 28, "#87f1d8", true);
+    label(d.num, 211, 219, 33, white, true, false, 490);
+    label(d.date.split("-").reverse().join(" / "), 1018, 219, 31, white, true, true, 304);
+    box(0, 254, 1080, 7, "#58dac4");
+    box(0, 254, 178, 7, coral);
     let y = 282;
     for (const row of rows) {
       row.draw(y);
@@ -231,7 +248,8 @@ export function paint(d, money, line) {
     c.moveTo(60, y + 25);
     c.lineTo(1020, y + 25);
     c.stroke();
-    label("Thank you for your business!", 60, H - 43, 31, teal, true);
+    box(60, H - 72, 9, 36, coral, 4);
+    label("Thank you for your business!", 87, H - 43, 31, teal, true);
     label(
       index + 1 + " / " + pages.length,
       1018,
@@ -268,6 +286,8 @@ export default function BillImage({ bill, money, line }) {
   const [pages, set] = useState([]),
     [msg, say] = useState("Preparing image…");
   useEffect(() => {
+    set([]);
+    say("Preparing image…");
     let disposed = false,
       images = [];
     document.fonts.ready
@@ -281,7 +301,9 @@ export default function BillImage({ bill, money, line }) {
         set(images);
         say("");
       })
-      .catch(() => say("Could not make the image. Use Print / PDF instead."));
+      .catch(() => {
+        if (!disposed) say("Could not make the image. Use Print / PDF instead.");
+      });
     return () => {
       disposed = true;
       images.forEach((i) => URL.revokeObjectURL(i.url));
