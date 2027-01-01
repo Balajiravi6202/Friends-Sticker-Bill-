@@ -1,3 +1,4 @@
+import SessionGuard from "./components/SessionGuard.jsx";
 import { BillingAccount } from "./components/Header.jsx";
 import { downloadBlob } from "./shared/downloads.js";
 import InstallApp from "./InstallApp.jsx";
@@ -66,7 +67,10 @@ export default function Login({ children }) {
     [pending, mark] = useState(false),
     [box, show] = useState(null),
     [generation, renew] = useState(0);
+  const epoch = React.useRef(0);
   function close() {
+    epoch.current++;
+    lock(false);
     activate(null);
     toggle(false);
     notify("");
@@ -85,10 +89,12 @@ export default function Login({ children }) {
     );
   }
   async function load(body) {
+    const attempt = epoch.current;
     lock(true);
     say("");
     try {
       const result = await migrate(await request(body), legacy, request);
+      if (attempt !== epoch.current) return;
       const s = result.state;
       notify(result.notice || "");
       if (!["local", "login", "cloud"].includes(s.mode))
@@ -319,6 +325,7 @@ export default function Login({ children }) {
           </section>
         </div>
       )}
+      {mode === "cloud" && !site && <SessionGuard />}
       <BillingAccount.Provider
         key={generation}
         value={{
@@ -333,6 +340,11 @@ export default function Login({ children }) {
             try {
               await request({ action: "logout" });
               close();
+              if (typeof BroadcastChannel === "function") {
+                const channel = new BroadcastChannel("friends-account");
+                channel.postMessage("logout");
+                channel.close();
+              }
             } catch {
               alert("Could not sign out. Connect to the internet and retry.");
             }

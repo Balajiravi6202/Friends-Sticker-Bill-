@@ -22,6 +22,7 @@ async function database(uri) {
 const digest = (s) => createHash("sha256").update(s).digest();
 const key = (s) => digest(s).toString("hex");
 const normalize = (v) => (typeof v === "string" ? v.trim().toLowerCase() : "");
+const idleMs = 30 * 60 * 1000;
 const ttl = 12 * 3600;
 const cookie = (value, age) =>
   "__Host-friends=" +
@@ -36,7 +37,9 @@ export function makeHandler(getDB) {
     const uri = process.env.MONGODB_URI,
       password = process.env.BILLING_PASSWORD,
       email = normalize(process.env.BILLING_EMAIL);
-    if (!uri && !password && !email) {
+    if (!["GET", "POST"].includes(req.method))
+      return reply(405, { error: "Unsupported method." });
+    if (!uri && !password && !email && !process.env.VERCEL && process.env.NODE_ENV !== "production") {
       return req.method === "GET"
         ? reply(200, { mode: "local" })
         : reply(503, { error: "Cloud login is not configured." });
@@ -54,6 +57,8 @@ export function makeHandler(getDB) {
       });
     if (
       req.headers["x-friends"] !== "1" ||
+      (req.headers["sec-fetch-site"] && req.headers["sec-fetch-site"] !== "same-origin") ||
+      (process.env.VERCEL && req.headers.origin && !req.headers.origin.startsWith("https://")) ||
       (req.headers.origin &&
         req.headers.origin !== "https://" + req.headers.host &&
         req.headers.origin !== "http://" + req.headers.host)
@@ -75,6 +80,9 @@ export function makeHandler(getDB) {
         return reply(200, { mode: "login" });
       }
       if (action === "login") {
+        if (typeof req.body.email !== "string" || req.body.email.length > 320 ||
+            typeof req.body.password !== "string" || req.body.password.length > 4096)
+          return reply(401, { error: "Incorrect email or password." });
         const bucket =
           "limit:" +
           key(
@@ -113,17 +121,32 @@ export function makeHandler(getDB) {
         await db.insertOne({
           _id: "session:" + key(value),
           expires: new Date(Date.now() + ttl * 1000),
+          idleUntil: new Date(Date.now() + idleMs),
           owner: key(JSON.stringify([email, password, value])),
         });
+        if (token) await db.deleteOne({ _id: sid });
         res.setHeader("Set-Cookie", cookie(value, ttl));
-      } else if (
-        !(await db.findOne({
+      } else {
+        const now = Date.now();
+        const session = await db.findOne({
           _id: sid,
           owner: key(JSON.stringify([email, password, token])),
-          expires: { $gt: new Date() },
-        }))
-      )
-        return reply(401, { mode: "login" });
+          expires: { $gt: new Date(now) },
+        });
+        // Old sessions without an idle deadline require a fresh login.
+        if (!session || !(session.idleUntil > now))
+          return reply(401, { mode: "login" });
+        // Background version checks and QR polling must never extend access.
+        const opening = req.method === "GET" && !req.query?.check && !req.query?.after;
+        if (opening || action === "activity" || action === "patch") {
+          const update = await db.updateOne(
+            { _id: sid, idleUntil: { $gt: new Date(now) } },
+            { $max: { idleUntil: new Date(now + idleMs) } },
+          );
+          if (!update.matchedCount) return reply(401, { mode: "login" });
+          if (action === "activity") return reply(200, { active: true });
+        }
+      }
       if (["pinStatus", "pinSetup", "pinVerify"].includes(action))
         return await ownerPin(db, req.body, password, reply);
       if (

@@ -52,6 +52,11 @@ export function database() {
     },
     updateOne(q, u) {
       const d = docs.get(q._id);
+      if (u.$max?.idleUntil) {
+        if (!d || !(d.idleUntil > q.idleUntil.$gt)) return { matchedCount: 0 };
+        if (d.idleUntil < u.$max.idleUntil) d.idleUntil = u.$max.idleUntil;
+        return { matchedCount: 1 };
+      }
       if (
         !d ||
         d.version !== q.version ||

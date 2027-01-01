@@ -128,3 +128,14 @@
     to { transform: translateX(138%); }
   }
 }
+
+.idleWarning {
+  width: min(92vw, 370px);
+  border: none;
+  border-radius: 18px;
+  padding: 24px;
+  color: #102739;
+}
+.idleWarning::backdrop { background: #081e32e8; }
+.idleWarning p { line-height: 1.5; }
+.idleWarning button { width: 100%; }

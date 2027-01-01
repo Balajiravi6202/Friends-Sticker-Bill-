@@ -38,7 +38,12 @@ test("owner email, password, session, version checks and sign out", async () => 
   delete process.env.MONGODB_URI;
   delete process.env.BILLING_EMAIL;
   delete process.env.BILLING_PASSWORD;
+  delete process.env.VERCEL;
+  delete process.env.NODE_ENV;
   assert.equal((await call()).data.mode, "local");
+  process.env.VERCEL = "1";
+  assert.equal((await call()).status, 503);
+  delete process.env.VERCEL;
   process.env.MONGODB_URI = "test";
   assert.equal((await call()).status, 503);
   process.env.BILLING_EMAIL = email;
@@ -78,11 +83,12 @@ test("owner email, password, session, version checks and sign out", async () => 
   assert.deepEqual((await call(verify, second.cookie)).data, { verified: true });
   const now = Date.now;
   try {
-    Date.now = () => 1800000000000;
+    const start = now();
+    Date.now = () => start;
     for (let i = 0; i < 5; i++)
       assert.equal((await call({ ...verify, pin: "000000" }, second.cookie)).status, 403);
     assert.equal((await call(verify, first.cookie)).status, 429);
-    Date.now = () => 1800000600000;
+    Date.now = () => start + 600000;
     assert.equal((await call(verify, first.cookie)).status, 200);
   } finally {
     Date.now = now;
