@@ -1,3 +1,4 @@
+import { notifyNewInvoice } from "./simReceipt.js";
 import OwnerGate from "./components/OwnerGate.jsx";
 import QRPayments from "./components/QRPayments.jsx";
 import { CustomerPay } from "./components/Checkout.jsx";
@@ -5,7 +6,7 @@ import React, { useState } from "react";
 import { createRoot } from "react-dom/client";
 import "./style.css";
 import Login from "./Login.jsx";
-import { get as read, put as write } from "./cloud.js";
+import { get as read, put as write, online } from "./cloud.js";
 import { useActions } from "./workflows.jsx";
 import { useCustomers } from "./CustomerSearch.jsx";
 import { nextNumber } from "./ledger.js";
@@ -67,6 +68,7 @@ function App() {
       ? [bill, ...bills]
       : bills.map((old) => (old.num === bill.num ? bill : old));
     if (!(await persistBills(next))) return;
+    if (isNew && online()) notifyNewInvoice(bill);
     actions.saved(bill, next);
     openBill(bill);
     if (isNew) setDraft(emptyBill());
