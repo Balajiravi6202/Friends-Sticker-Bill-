@@ -1,4 +1,3 @@
-import CollectionLauncher from "./components/CollectionLauncher.jsx";
 import OwnerGate from "./components/OwnerGate.jsx";
 import QRPayments from "./components/QRPayments.jsx";
 import { CustomerPay } from "./components/Checkout.jsx";
@@ -147,7 +146,6 @@ function App() {
       <main className="wrap billingPage" key={view ? "invoice" : page}>
         {content()}
       </main>
-      {!view && <CollectionLauncher key={page} bills={bills} open={openBill} />}
     </>
   );
 }
