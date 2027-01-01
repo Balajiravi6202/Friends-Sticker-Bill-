@@ -1,4 +1,5 @@
-import CollectionLauncher from "./components/CollectionLauncher.jsx";
+import CollectionDashboard from "./components/CollectionDashboard.jsx";
+import { pendingCount } from "./domain/collections.js";
 import OwnerGate from "./components/OwnerGate.jsx";
 import QRPayments from "./components/QRPayments.jsx";
 import { CustomerPay } from "./components/Checkout.jsx";
@@ -35,6 +36,7 @@ function App() {
   );
   const [draft, setDraft] = useState(emptyBill);
   const [bills, setBills] = useState(() => read("bills", []));
+  const pending = React.useMemo(() => pendingCount(bills), [bills]);
   const [view, setView] = useState(null);
   const [query, setQuery] = useState("");
   const change = (patch) => setDraft((current) => ({ ...current, ...patch }));
@@ -101,6 +103,20 @@ function App() {
         return <Orders today={today()} money={money} />;
       case "qrPayments":
         return <QRPayments bills={bills} />;
+      case "collections":
+        return (
+          <>
+            <h1>Smart Collection</h1>
+            <OwnerGate label="Collection details">
+              <CollectionDashboard
+                bills={bills}
+                today={today()}
+                money={money}
+                open={openBill}
+              />
+            </OwnerGate>
+          </>
+        );
       case "payments":
         return (
           <Payments all={bills} money={money} today={today()} open={openBill} />
@@ -143,11 +159,15 @@ function App() {
   }
   return (
     <>
-      <Header page={page} navigate={navigate} shop={shop} />
+      <Header
+        page={page}
+        navigate={navigate}
+        shop={shop}
+        pendingCollections={pending}
+      />
       <main className="wrap billingPage" key={view ? "invoice" : page}>
         {content()}
       </main>
-      {!view && <CollectionLauncher key={page} bills={bills} open={openBill} />}
     </>
   );
 }

@@ -14,6 +14,7 @@ import {
   ChartColumn,
   ClipboardList,
   History,
+  HandCoins,
   Wallet,
   Settings,
   Store,
@@ -27,6 +28,7 @@ const pages = [
   { id: "orders", label: "Orders", icon: ClipboardList },
   { id: "history", label: "History", icon: History },
   { id: "payments", label: "Payments", icon: Wallet },
+  { id: "collections", label: "Smart Collection", icon: HandCoins },
   { id: "settings", label: "Settings", icon: Settings },
 ];
 export const pageLabel = (id) => pages.find((page) => page.id === id).label;
@@ -78,7 +80,12 @@ function AccountActions({ account }) {
     </>
   );
 }
-export default function Header({ page, navigate, shop }) {
+export default function Header({
+  page,
+  navigate,
+  shop,
+  pendingCollections = 0,
+}) {
   const account = React.useContext(BillingAccount);
   const [expanded, setExpanded] = React.useState(false);
   const more = React.useRef(null);
@@ -89,17 +96,25 @@ export default function Header({ page, navigate, shop }) {
       ? "Updates available"
       : "Cloud · Owner";
   function tab({ id, label, short, icon: Icon }) {
+    const count = id === "collections" ? pendingCollections : 0;
     return (
       <button
         key={id}
-        aria-label={label}
+        aria-label={count ? label + " · " + count + " pending" : label}
         aria-current={page === id ? "page" : undefined}
         onClick={() => {
           setExpanded(false);
           navigate(id);
         }}
       >
-        <Icon aria-hidden="true" />
+        {count > 0 ? (
+          <span className="pendingIcon">
+            <Icon aria-hidden="true" />
+            <span aria-hidden="true">{count > 99 ? "99+" : count}</span>
+          </span>
+        ) : (
+          <Icon aria-hidden="true" />
+        )}
         {short ? (
           <>
             <span className="longLabel">{label}</span>
@@ -171,7 +186,13 @@ export default function Header({ page, navigate, shop }) {
           onClick={() => setExpanded(!expanded)}
         >
           {expanded ? <X /> : <LayoutGrid />}
-          {expanded ? "Close" : isExtra ? pageLabel(page) : "More"}
+          {expanded
+            ? "Close"
+            : page === "collections"
+              ? "More"
+              : isExtra
+                ? pageLabel(page)
+                : "More"}
         </button>
         <div id="moreBilling" className={expanded ? "expanded" : ""}>
           {pages.slice(4).map(tab)}

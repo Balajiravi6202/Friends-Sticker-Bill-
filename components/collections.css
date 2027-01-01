@@ -1,4 +1,4 @@
-.pay .collections {
+.billingPage .collections {
   color: #142f42;
   padding: clamp(12px, 3vw, 22px);
   margin-bottom: 18px;
@@ -28,6 +28,8 @@
   color: white;
 }
 .collections small {
+  font-size: 13px;
+  line-height: 1.5;
   display: block;
   color: #586b79;
   font-weight: 400;
