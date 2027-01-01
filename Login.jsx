@@ -3,7 +3,7 @@ import { BillingAccount } from "./components/Header.jsx";
 import { downloadBlob } from "./shared/downloads.js";
 import InstallApp from "./InstallApp.jsx";
 import React, { useState, useEffect } from "react";
-import { Layers, Eye, EyeOff, LockKeyhole } from "lucide-react";
+import { Mail, Eye, EyeOff, LockKeyhole, ArrowRight, LoaderCircle } from "lucide-react";
 import {
   request,
   activate,
@@ -202,71 +202,87 @@ export default function Login({ children }) {
     return (
       <main className="signin">
         <section>
-          <strong>
-            <i>
-              <Layers />
-            </i>
-            Friends Billing
-          </strong>
-          {mode === "error" ? (
-            <button onClick={() => load()}>Retry connection</button>
-          ) : (
-            <form
-              onSubmit={(e) => {
-                e.preventDefault();
-                load({
-                  action: "login",
-                  email: e.target.elements.email.value,
-                  password: e.target.elements.password.value,
-                });
-              }}
-            >
-              <h1>Owner sign in</h1>
-              <p>
-                Sign in to sync bills and orders from this browser
-                automatically.
-              </p>
-              <label>
-                Email address
-                <input
-                  type="email"
-                  name="email"
-                  required
-                  autoCapitalize="none"
-                  autoCorrect="off"
-                  autoComplete="username"
-                  placeholder="you@example.com"
-                />
-              </label>
-              <label htmlFor="owner-password">Password</label>
-              <div className="pass">
-                <input
-                  id="owner-password"
-                  autoComplete="current-password"
-                  type={visible ? "text" : "password"}
-                  name="password"
-                  required
-                />
-                <button
-                  className="reveal"
-                  type="button"
-                  aria-label={visible ? "Hide password" : "Show password"}
-                  onClick={() => toggle(!visible)}
-                >
-                  {visible ? <EyeOff /> : <Eye />}
+          <div className="ownerBanner">
+            <div className="ownerBrand">
+              <img src="/icon.svg" width="44" height="44" alt="" />
+              <div>Friends <span>Billing</span></div>
+            </div>
+            <svg className="ownerArt" viewBox="0 0 130 130" aria-hidden="true">
+              <g transform="rotate(12 65 65)">
+                <rect x="32" y="25" width="70" height="95" rx="9" fill="#032338" opacity=".32"/>
+                <path d="M29 117V28q0-9 9-9h52q9 0 9 9v89l-7-5-7 5-7-5-7 5-7-5-7 5-7-5-7 5-7-5Z" fill="#f5fffd"/>
+                <path d="M42 35h24" stroke="#087b70" strokeWidth="6" strokeLinecap="round"/>
+                <path d="M42 50h44M42 61h24m13 0h7M42 72h18m19 0h7" stroke="#acccc9" strokeWidth="4" strokeLinecap="round"/>
+                <path d="M40 83h48" stroke="#69b6ae" strokeWidth="2" strokeDasharray="4 3"/>
+                <path d="M42 96h22" stroke="#18394b" strokeWidth="5" strokeLinecap="round"/>
+              </g>
+              <circle cx="91" cy="93" r="22" fill="#ff6546" stroke="#fff" strokeWidth="3"/>
+              <path d="m81 93 7 7 13-15" fill="none" stroke="white" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round"/>
+              <path d="M17 48v14m-7-7h14M106 10v12m-6-6h12" stroke="#9bfce6" strokeWidth="3" strokeLinecap="round"/>
+            </svg>
+          </div>
+          <div className="ownerContent">
+            {mode === "error" ? (
+              <button onClick={() => load()}>Retry connection</button>
+            ) : (
+              <form
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  load({
+                    action: "login",
+                    email: e.target.elements.email.value,
+                    password: e.target.elements.password.value,
+                  });
+                }}
+              >
+                <h1>Owner sign in</h1>
+                <p>Access your bills, orders and sales.</p>
+                <label htmlFor="owner-email">Email address</label>
+                <div className="ownerField">
+                  <Mail aria-hidden="true" />
+                  <input
+                    id="owner-email"
+                    type="email"
+                    name="email"
+                    required
+                    autoCapitalize="none"
+                    autoCorrect="off"
+                    autoComplete="username"
+                    placeholder="you@example.com"
+                  />
+                </div>
+                <label htmlFor="owner-password">Password</label>
+                <div className="pass ownerField">
+                  <LockKeyhole aria-hidden="true" />
+                  <input
+                    id="owner-password"
+                    placeholder="Enter your password"
+                    autoComplete="current-password"
+                    type={visible ? "text" : "password"}
+                    name="password"
+                    required
+                  />
+                  <button
+                    className="reveal"
+                    type="button"
+                    aria-label={visible ? "Hide password" : "Show password"}
+                    onClick={() => toggle(!visible)}
+                  >
+                    {visible ? <EyeOff /> : <Eye />}
+                  </button>
+                </div>
+                <button className="primary" disabled={busy}>
+                  {busy ? "Signing in…" : "Sign in"}
+                  {busy ? <LoaderCircle aria-hidden="true" /> : <ArrowRight aria-hidden="true" />}
                 </button>
-              </div>
-              <button className="primary" disabled={busy}>
-                <LockKeyhole />
-                {busy ? "Signing in…" : "Sign in"}
-              </button>
-            </form>
-          )}
-          {mode === "login" && <InstallApp />}
-          {err && <p role="alert">{err}</p>}
-          {mode === "error" && (
-            <button onClick={exportLocal}>Back up browser records</button>
-          )}
+              </form>
+            )}
+            {err && <p role="alert">{err}</p>}
+            {mode === "error" && (
+              <button onClick={exportLocal}>Back up browser records</button>
+            )}
+            {mode === "login" && <InstallApp />}
+          </div>
         </section>
       </main>
     );
