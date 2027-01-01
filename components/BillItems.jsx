@@ -1,11 +1,19 @@
 import React, { useRef, useState } from "react";
-import { Plus, Check, ArrowRight, Pencil, Trash2, Copy, Search } from "lucide-react";
+import {
+  Plus, Check, ArrowRight, Pencil, Trash2, Copy, Search, Sticker,
+  ScrollText, PanelsTopLeft, Lightbulb, Undo2, PackageOpen, X, ReceiptText,
+} from "lucide-react";
 import { LastPrice } from "../CustomerSearch.jsx";
 import { money } from "../shared/format.js";
 import { line, newItem, completeItem } from "../domain/billing.js";
 import "./billItems.css";
 
-const services = ["Sticker", "Flex print", "Vinyl print", "LED board"];
+const services = [
+  ["Sticker", Sticker, "coral"],
+  ["Flex print", ScrollText, "purple"],
+  ["Vinyl print", PanelsTopLeft, "blue"],
+  ["LED board", Lightbulb, "amber"],
+];
 
 export default function BillItems({
   items, readyItems, entry, change, person, total, review, panel,
@@ -15,6 +23,15 @@ export default function BillItems({
   const [query, search] = useState("");
   const [error, warn] = useState("");
   const [removed, remember] = useState(null);
+  const [feedback, setFeedback] = useState(null);
+  React.useEffect(() => {
+    if (!feedback) return;
+    const timer = setTimeout(() => setFeedback(null), 1500);
+    return () => clearTimeout(timer);
+  }, [feedback]);
+  function highlight(row, action) {
+    setFeedback({ row, action });
+  }
   const index = entry?.index ?? null;
   const editing = index !== null;
   const item = entry?.item ?? newItem();
@@ -51,6 +68,7 @@ export default function BillItems({
       (invalid || editor.current.querySelector('[data-key="rate"]')).focus();
       return;
     }
+    highlight(index ?? items.length, editing ? "Updated" : "Added");
     reset({ items: readyItems });
     search("");
     remember(null);
@@ -63,12 +81,14 @@ export default function BillItems({
       warn("Add or clear the current item first.");
     } else {
       warn("");
+      setFeedback(null);
       change({ entry: { index: i, item: { ...items[i] } } });
     }
     editor.current.scrollIntoView({ block: "nearest" });
     focus("name");
   }
   function remove() {
+    setFeedback(null);
     remember({ index, item: items[index] });
     reset({ items: items.filter((_, i) => i !== index) });
     search("");
@@ -76,6 +96,7 @@ export default function BillItems({
   function undo() {
     const next = [...items];
     next.splice(removed.index, 0, removed.item);
+    highlight(removed.index, "Restored");
     change({ items: next });
     remember(null);
   }
@@ -106,19 +127,29 @@ export default function BillItems({
   return (
     <section className="itemDesk" ref={panel}>
       <div className="deskHeading">
-        <h2>{editing ? "Edit item #" + (index + 1) : "Bill items"}</h2>
-        {entry ? <button type="button" onClick={() => reset()}>{editing ? "Cancel" : "Clear"}</button>
-          : <span>{items.length} added</span>}
+        <h2>
+          {editing ? <Pencil aria-hidden="true" /> : <PackageOpen aria-hidden="true" />}
+          {editing ? "Edit item #" + (index + 1) : "Bill items"}
+        </h2>
+        {entry ? <button type="button" onClick={() => reset()}><X aria-hidden="true" />{editing ? "Cancel" : "Clear"}</button>
+          : <span role="status" className={feedback ? "deskSuccess" : ""}>
+            {feedback ? <><Check aria-hidden="true" />{feedback.action} #{feedback.row + 1}</>
+              : items.length + " added"}
+          </span>}
       </div>
       <div className="itemEditor" ref={editor} onKeyDown={enter}>
         <div className="itemPresets">
-          {services.map(name => (
-            <button key={name} type="button" aria-pressed={item.name === name}
+          {services.map(([name, Icon, tint]) => (
+            <button key={name} data-tint={tint} type="button" aria-pressed={item.name === name}
               onClick={() => {
                 const unit = name === "Sticker" ? "Piece" : "Feet";
                 update({ name, unit, ...(unit !== item.unit ? { rate: "", h: "", w: "" } : {}) });
                 requestAnimationFrame(() => focus(unit === "Piece" ? "rate" : "w"));
-              }}>{name}</button>
+              }}>
+              <Icon className="serviceIcon" aria-hidden="true" />
+              {name}
+              {item.name === name && <Check className="serviceTick" aria-hidden="true" />}
+            </button>
           ))}
         </div>
         <div className="nameUnit">
@@ -148,6 +179,7 @@ export default function BillItems({
           {editing && <>
             <button type="button" onClick={remove}><Trash2 /> Delete</button>
             <button type="button" disabled={!completeItem(item)} onClick={() => {
+              highlight(readyItems.length, "Duplicated");
               reset({ items: [...readyItems, { ...item }] });
               search("");
               remember(null);
@@ -158,11 +190,11 @@ export default function BillItems({
         </div>}
       </div>
       {(items.length > 0 || completeItem(item)) && <div className="itemTotal">
-        <div><span>Bill total</span><strong>{money(total)}</strong></div>
+        <div><span><ReceiptText aria-hidden="true" /> Bill total</span><strong>{money(total)}</strong></div>
         <button type="button" onClick={() => commit(true)}>Payment <ArrowRight /></button>
       </div>}
       {removed && !editing && <div className="undoEntry">
-        Item removed <button type="button" onClick={undo}>Undo</button>
+        Item removed <button type="button" onClick={undo}><Undo2 aria-hidden="true" /> Undo</button>
       </div>}
       {items.length > 4 && <div className="itemSearch">
         <Search aria-hidden="true" />
@@ -172,7 +204,8 @@ export default function BillItems({
       </div>}
       <div className="itemList" ref={list}>
         {rows.map(({ row, i }) => (
-          <button type="button" key={i} aria-pressed={i === index} onClick={() => edit(i)}>
+          <button type="button" key={i} className={feedback?.row === i ? "rowUpdated" : ""}
+            aria-pressed={i === index} onClick={() => edit(i)}>
             <span className="itemNumber">{i + 1}</span>
             <span className="itemText">
               <span>{row.name}</span>
