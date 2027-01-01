@@ -1,3 +1,4 @@
+import CollectionDashboard from "./components/CollectionDashboard.jsx";
 import OwnerGate from "./components/OwnerGate.jsx";
 import { toPaise } from "./shared/format.js";
 import { downloadCsv } from "./shared/downloads.js";
@@ -66,7 +67,7 @@ export function Payments({ all, open, money, today }) {
   return (
     <div className="pay">
       <h1>Payments</h1>
-      <OwnerGate label="Payment totals">
+      <OwnerGate label="Smart Collection Dashboard">
         <div className="bar tools">
           <button disabled={!payments.length} onClick={() => exportLog(payments)}>
             <Download />
@@ -106,6 +107,7 @@ export function Payments({ all, open, money, today }) {
             </div>
           ))}
         </div>
+        <CollectionDashboard bills={due} today={today} open={open} money={money} />
       </OwnerGate>
       <section>
         <div className="pSearch">
