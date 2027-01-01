@@ -107,14 +107,12 @@ function App() {
         return (
           <>
             <h1>Smart Collection</h1>
-            <OwnerGate label="Collection details">
-              <CollectionDashboard
-                bills={bills}
-                today={today()}
-                money={money}
-                open={openBill}
-              />
-            </OwnerGate>
+            <CollectionDashboard
+              bills={bills}
+              today={today()}
+              money={money}
+              open={openBill}
+            />
           </>
         );
       case "payments":
