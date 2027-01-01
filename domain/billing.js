@@ -31,3 +31,14 @@ export function totals(bill) {
     total = round(sub - bill.discount + taxAmt);
   return { sub, taxAmt, total, due: round(total - bill.paid) };
 }
+
+// Collapsed rows have no mounted inputs, so enforce their field constraints here too.
+export function completeItem(item) {
+  const decimal = (value) => {
+    const n = Number(value);
+    return Number.isFinite(n) && n >= 0.01 && round(n) === n;
+  };
+  return Boolean(item.name.trim()) && Number.isInteger(+item.qty) && +item.qty >= 1 &&
+    decimal(item.rate) && (item.unit === "Piece" || (decimal(item.w) && decimal(item.h))) &&
+    Number.isFinite(line(item)) && line(item) > 0;
+}
