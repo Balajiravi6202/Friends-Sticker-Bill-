@@ -1,208 +1,189 @@
-import React from "react";
-import {
-  Sticker,
-  Scroll,
-  PanelTop,
-  Lightbulb,
-  Package,
-  Plus,
-  Trash2, Copy, Check, ArrowRight, Pencil, Search,
-} from "lucide-react";
+import React, { useRef, useState } from "react";
+import { Plus, Check, ArrowRight, Pencil, Trash2, Copy, Search } from "lucide-react";
 import { LastPrice } from "../CustomerSearch.jsx";
-import { money, round } from "../shared/format.js";
-import { line, area, newItem, completeItem } from "../domain/billing.js";
-import Field from "./Field.jsx";
+import { money } from "../shared/format.js";
+import { line, newItem, completeItem } from "../domain/billing.js";
 import "./billItems.css";
-const services = [
-  ["Sticker", Sticker, "Piece"],
-  ["Flex print", Scroll, "Feet"],
-  ["Vinyl print", PanelTop, "Feet"],
-  ["LED board", Lightbulb, "Feet"],
-];
+
+const services = ["Sticker", "Flex print", "Vinyl print", "LED board"];
 
 export default function BillItems({
-  items, change, person, editing, openItem, total, review, panel,
+  items, readyItems, entry, change, person, total, review, panel,
 }) {
-  const [query, search] = React.useState("");
-  const list = React.useRef(null);
-  const current = items[editing];
-  const pending = items.findIndex((item) => !completeItem(item));
+  const editor = useRef(null);
+  const list = useRef(null);
+  const [query, search] = useState("");
+  const [error, warn] = useState("");
+  const [removed, remember] = useState(null);
+  const index = entry?.index ?? null;
+  const editing = index !== null;
+  const item = entry?.item ?? newItem();
+  const piece = item.unit === "Piece";
   const term = items.length > 4 ? query.trim().toLowerCase() : "";
-  const rows = items.map((item, index) => ({ item, index })).reverse()
-    .filter(({ item, index }) => !term || item.name.toLowerCase().includes(term)
-      || String(index + 1) === term);
+  const rows = items.map((row, i) => ({ row, i })).reverse()
+    .filter(({ row, i }) => !term || row.name.toLowerCase().includes(term)
+      || String(i + 1) === term);
 
-  function add(item) {
-    search("");
-    if (list.current) list.current.scrollTop = 0;
-    change({ items: [...items, item] });
-    openItem(items.length);
-  }
-  function finish() {
-    openItem(completeItem(current) ? null : editing);
-  }
-  function nextField(event) {
-    if (event.key !== "Enter" || event.nativeEvent.isComposing ||
-        event.target.tagName !== "INPUT") return;
-    event.preventDefault();
-    if (!event.target.reportValidity()) return;
-    const fields = [...event.currentTarget.querySelectorAll("input")];
-    const next = fields[fields.indexOf(event.target) + 1];
-    if (next) next.focus();
-    else finish();
-  }
   function update(patch) {
-    change({ items: items.map((item, i) =>
-      i === editing ? { ...item, ...patch } : item) });
+    warn("");
+    const next = { ...item, ...patch };
+    const blank = !editing && !next.name && !next.rate && +next.qty === 1 &&
+      next.unit === "Piece" && !next.w && !next.h;
+    change({ entry: blank ? null : { index, item: next } });
+  }
+  function focus(field) {
+    const input = editor.current?.querySelector('[data-key="' + field + '"]');
+    input?.focus();
+    input?.select();
+  }
+  function reset(patch = {}) {
+    change({ entry: null, ...patch });
+    warn("");
+  }
+  function commit(goToPayment = false) {
+    if (!entry && goToPayment && items.length) return review();
+    if (!completeItem(item)) {
+      const invalid = [...editor.current.querySelectorAll("input")].find(
+        el => !el.value.trim() || !el.validity.valid,
+      );
+      warn(invalid ? "Check " + invalid.getAttribute("aria-label").toLowerCase() + "."
+        : "Item amount must be at least ₹0.01.");
+      (invalid || editor.current.querySelector('[data-key="rate"]')).focus();
+      return;
+    }
+    reset({ items: readyItems });
+    search("");
+    remember(null);
+    if (list.current) list.current.scrollTop = 0;
+    if (goToPayment) requestAnimationFrame(review);
+    else focus("name");
+  }
+  function edit(i) {
+    if (entry && index !== i) {
+      warn("Add or clear the current item first.");
+    } else {
+      warn("");
+      change({ entry: { index: i, item: { ...items[i] } } });
+    }
+    editor.current.scrollIntoView({ block: "nearest" });
+    focus("name");
   }
   function remove() {
-    change({ items: items.filter((_, i) => i !== editing) });
+    remember({ index, item: items[index] });
+    reset({ items: items.filter((_, i) => i !== index) });
     search("");
-    openItem(null);
+  }
+  function undo() {
+    const next = [...items];
+    next.splice(removed.index, 0, removed.item);
+    change({ items: next });
+    remember(null);
+  }
+  function enter(e) {
+    if (e.key !== "Enter" || e.nativeEvent.isComposing || e.target.tagName !== "INPUT") return;
+    e.preventDefault();
+    const fields = [...editor.current.querySelectorAll("input")];
+    const next = fields[fields.indexOf(e.target) + 1];
+    if (next) { next.focus(); next.select(); }
+    else commit();
+  }
+  function field(key, label, placeholder = "0") {
+    const numeric = key !== "name";
+    return (
+      <label>
+        {label}
+        <input data-key={key} aria-label={label} value={item[key]}
+          autoComplete="off" type={numeric ? "number" : "text"}
+          inputMode={numeric ? (key === "qty" ? "numeric" : "decimal") : "text"}
+          step={numeric ? (key === "qty" ? 1 : 0.01) : undefined}
+          min={numeric ? (key === "qty" ? 1 : 0.01) : undefined}
+          placeholder={placeholder} enterKeyHint={key === "rate" ? "done" : "next"}
+          onFocus={e => { if (numeric) e.target.select(); }}
+          onChange={e => update({ [key]: e.target.value })} />
+      </label>
+    );
   }
   return (
     <section className="itemDesk" ref={panel}>
-      <h2><Package /> Bill items <b>{items.length}</b></h2>
-      <div className="quick">
-        {services.map(([name, Icon, unit]) => (
-          <button key={name} type="button" onClick={() => add(newItem(name, unit))}>
-            <i><Icon /></i>{name}
-          </button>
-        ))}
+      <div className="deskHeading">
+        <h2>{editing ? "Edit item #" + (index + 1) : "Bill items"}</h2>
+        {entry ? <button type="button" onClick={() => reset()}>{editing ? "Cancel" : "Clear"}</button>
+          : <span>{items.length} added</span>}
       </div>
-      <button type="button" className="add" onClick={() => add(newItem())}>
-        <Plus /> Add custom item
-      </button>
-      {current && (
-        <div className="itemEditor" key={editing} onKeyDown={nextField}>
-          <div className="itemTools">
-            <strong>Item #{editing + 1}</strong>
-            <button type="button" onClick={() => add({ ...current })}>
-              <Copy /> Duplicate
-            </button>
-          </div>
-          <Item item={current} person={person} change={update} remove={remove} />
-          <button type="button" className="finishItem"
-            onClick={finish}>
-            <Check /> {completeItem(current) ? "Done" : "Complete item"}
-          </button>
-        </div>
-      )}
-      {items.length > 0 && (
-        <>
-          <div className="itemTotal">
-            <div><span>Bill total</span><strong>{money(total)}</strong></div>
-            <button type="button" onClick={() => pending >= 0 ? openItem(pending) : review()}>
-              {pending >= 0 ? "Finish #" + (pending + 1) : "Review bill"} <ArrowRight />
-            </button>
-          </div>
-          {items.length > 4 && (
-            <div className="itemSearch">
-              <Search aria-hidden="true" />
-              <input type="search" placeholder="Find by name or item number"
-                aria-label="Find bill item" value={query}
-                onKeyDown={(e) => { if (e.key === "Enter") e.preventDefault(); }}
-                onChange={(e) => {
-                  search(e.target.value);
-                  list.current.scrollTop = 0;
-                }} />
-            </div>
-          )}
-          <div className="itemList" ref={list} role="group" aria-label="Items, newest first">
-            {rows.map(({ item, index }) => (
-              <button type="button" key={index} aria-pressed={index === editing}
-                onClick={() => openItem(index)}>
-                <span className="itemNumber">{index + 1}</span>
-                <span className="itemText">
-                  <span>{item.name.trim() || "Custom item"}</span>
-                  <small>Qty {item.qty || "–"}{item.unit !== "Piece" &&
-                    " · " + (item.w || "–") + " × " + (item.h || "–") +
-                    (item.unit === "Feet" ? " ft" : " in")}</small>
-                </span>
-                {completeItem(item) ? <span>{money(line(item))}</span> :
-                  <span className="needsItem">Incomplete</span>}
-                <Pencil aria-hidden="true" />
-              </button>
-            ))}
-            {!rows.length && <p>No matching items</p>}
-          </div>
-        </>
-      )}
-    </section>
-  );
-}
-function Item({ item, change, person, remove }) {
-  const binding = { record: item, change, required: true };
-  const decimal = {
-    ...binding,
-    type: "number",
-    min: 0.01,
-    step: 0.01,
-    placeholder: "0",
-  };
-  const piece = item.unit === "Piece";
-  return (
-    <div className="item">
-      <div className="fields">
-        <Field
-          {...binding}
-          label="Item description"
-          field="name"
-          placeholder="Item name"
-        />
-        <label>
-          Unit
-          <select
-            value={item.unit}
-            onChange={(e) => change({ unit: e.target.value })}
-          >
-            <option>Piece</option>
-            <option value="Feet">Sq ft (ft)</option>
-            <option value="Inches">Sq ft (in)</option>
-          </select>
-        </label>
-        <Field
-          {...binding}
-          label="Qty"
-          field="qty"
-          type="number"
-          min={1}
-          step={1}
-        />
-        <Field
-          {...decimal}
-          label={piece ? "Rate (₹)" : "₹ / sq ft"}
-          field="rate"
-        />
-        <button type="button" aria-label="Remove item" onClick={remove}>
-          <Trash2 />
-        </button>
-      </div>
-      <LastPrice
-        person={person}
-        item={item}
-        money={money}
-        apply={(rate) => change({ rate })}
-      />
-      {!piece && (
-        <div className="pair">
-          {["w", "h"].map((key) => (
-            <div key={key}>
-              <Field
-                {...decimal}
-                label={
-                  (key === "w" ? "Width" : "Height") + " (" + item.unit + ")"
-                }
-                field={key}
-              />
-            </div>
+      <div className="itemEditor" ref={editor} onKeyDown={enter}>
+        <div className="itemPresets">
+          {services.map(name => (
+            <button key={name} type="button" aria-pressed={item.name === name}
+              onClick={() => {
+                const unit = name === "Sticker" ? "Piece" : "Feet";
+                update({ name, unit, ...(unit !== item.unit ? { rate: "", h: "", w: "" } : {}) });
+                requestAnimationFrame(() => focus(unit === "Piece" ? "rate" : "w"));
+              }}>{name}</button>
           ))}
         </div>
-      )}
-      <p>
-        {piece ? "Amount" : round(area(item) * item.qty) + " sq ft"}
-        <strong>{money(line(item))}</strong>
-      </p>
-    </div>
+        <div className="nameUnit">
+          {field("name", "Item name", "Type or choose above")}
+          <label>Unit
+            <select value={item.unit} onChange={e => update({ unit: e.target.value })}>
+              <option>Piece</option>
+              <option value="Feet">Sq ft (ft)</option>
+              <option value="Inches">Sq ft (in)</option>
+            </select>
+          </label>
+        </div>
+        {!piece && <div className="sizeEntry">
+          {field("w", item.unit === "Feet" ? "Width (ft)" : "Width (in)")}
+          {field("h", item.unit === "Feet" ? "Height (ft)" : "Height (in)")}
+        </div>}
+        <div className="priceEntry">
+          {field("qty", "Qty")}
+          {field("rate", piece ? "Rate (₹)" : "₹ / sq ft")}
+          <button type="button" className="finishItem" onClick={() => commit()}>
+            {editing ? <Check /> : <Plus />}{editing ? "Update" : "Add"}
+          </button>
+        </div>
+        <LastPrice person={person} item={item} money={money} apply={rate => update({ rate })} />
+        {error && <div role="alert">{error}</div>}
+        {entry && <div className="entryDetails">
+          {editing && <>
+            <button type="button" onClick={remove}><Trash2 /> Delete</button>
+            <button type="button" disabled={!completeItem(item)} onClick={() => {
+              reset({ items: [...readyItems, { ...item }] });
+              search("");
+              remember(null);
+              list.current.scrollTop = 0;
+            }}><Copy /> Duplicate</button>
+          </>}
+          <strong>{money(line(item))}</strong>
+        </div>}
+      </div>
+      {(items.length > 0 || completeItem(item)) && <div className="itemTotal">
+        <div><span>Bill total</span><strong>{money(total)}</strong></div>
+        <button type="button" onClick={() => commit(true)}>Payment <ArrowRight /></button>
+      </div>}
+      {removed && !editing && <div className="undoEntry">
+        Item removed <button type="button" onClick={undo}>Undo</button>
+      </div>}
+      {items.length > 4 && <div className="itemSearch">
+        <Search aria-hidden="true" />
+        <input type="search" placeholder="Find item or #" aria-label="Find bill item"
+          value={query} onKeyDown={e => { if (e.key === "Enter") e.preventDefault(); }}
+          onChange={e => { search(e.target.value); list.current.scrollTop = 0; }} />
+      </div>}
+      <div className="itemList" ref={list}>
+        {rows.map(({ row, i }) => (
+          <button type="button" key={i} aria-pressed={i === index} onClick={() => edit(i)}>
+            <span className="itemNumber">{i + 1}</span>
+            <span className="itemText">
+              <span>{row.name}</span>
+              <small>{row.unit !== "Piece" && row.w + " × " + row.h +
+                (row.unit === "Feet" ? " ft · " : " in · ")}{row.qty} × {money(row.rate)}</small>
+            </span>
+            <span>{money(line(row))}</span><Pencil aria-hidden="true" />
+          </button>
+        ))}
+        {term && !rows.length && <p>No matching items</p>}
+      </div>
+    </section>
   );
 }

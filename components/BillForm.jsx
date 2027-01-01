@@ -6,6 +6,7 @@ import { CustomerPanel } from "../CustomerSearch.jsx";
 import { money } from "../shared/format.js";
 import { completeItem, totals } from "../domain/billing.js";
 import Field from "./Field.jsx";
+import { billWithEntry } from "../domain/itemEntry.js";
 import BillItems from "./BillItems.jsx";
 import BillSummary from "./BillSummary.jsx";
 export default function BillForm({
@@ -18,38 +19,20 @@ export default function BillForm({
   show,
   onCreate,
 }) {
-  const [editing, edit] = React.useState(null);
   const summary = React.useRef(null);
   const itemPanel = React.useRef(null);
-  function openItem(index) {
-    edit(index);
-    requestAnimationFrame(() => {
-      const panel = itemPanel.current;
-      if (!panel) return;
-      const editor = panel.querySelector(".itemEditor");
-      const target = editor || panel;
-      const bounds = target.getBoundingClientRect();
-      if (bounds.top < 0 || bounds.bottom > window.innerHeight)
-        target.scrollIntoView({ block: "start" });
-      if (editor) {
-        const field = editor.querySelector("input:invalid") || editor.querySelector("input");
-        field?.focus({ preventScroll: true });
-        if (field && field.value && field.type === "text") field.select();
-      }
-    });
+  const bill = billWithEntry(draft);
+  const amounts = totals(bill);
+  function backToItems() {
+    itemPanel.current?.scrollIntoView({ block: "start" });
   }
-  const amounts = totals(draft);
   const { sub, total, due } = amounts;
   async function save(e) {
     e.preventDefault();
-    const invalid = draft.items.findIndex((item) => !completeItem(item));
-    if (invalid >= 0) {
-      openItem(invalid);
+    if (!bill.items.length || (draft.entry && !completeItem(draft.entry.item))) {
+      backToItems();
+      itemPanel.current?.querySelector(".finishItem")?.click();
       return;
-    }
-    if (!draft.items.length) {
-      openItem(null);
-      return alert("Add at least one item.");
     }
     if (+draft.discount > sub || due < 0 || !Number.isFinite(total))
       return alert("Check the discount and amount received.");
@@ -59,7 +42,7 @@ export default function BillForm({
     if (!actions.validate(draft))
       return alert("Enter a valid Indian WhatsApp number.");
 
-    return onCreate({ ...draft, phone, shop, num, ...amounts });
+    return onCreate({ ...bill, phone, shop, num, ...amounts });
   }
   return (
     <form onSubmit={save}>
@@ -103,8 +86,8 @@ export default function BillForm({
           </section>
           <BillItems
             panel={itemPanel}
-            editing={editing}
-            openItem={openItem}
+            entry={draft.entry}
+            readyItems={bill.items}
             total={total}
             review={() => summary.current?.scrollIntoView({ block: "start" })}
             items={draft.items}
@@ -122,8 +105,8 @@ export default function BillForm({
           </section>
         </div>
         <div ref={summary} className="billReview">
-          <button type="button" className="returnItems" onClick={() => openItem(null)}>
-            ↑ Back to items ({draft.items.length})
+          <button type="button" className="returnItems" onClick={backToItems}>
+            ↑ Back to items ({bill.items.length})
           </button>
           <BillSummary
             key={num}
