@@ -100,7 +100,7 @@ function toBills(rows, line) {
     w,
     h,
     qty,
-    area,
+    , // Skip the calculated area column. Keep rate and value aligned.
     rate,
     value,
   ] of rows.Items.slice(1)) {

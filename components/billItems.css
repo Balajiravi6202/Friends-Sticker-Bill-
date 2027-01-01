@@ -1,27 +1,103 @@
-.itemDesk, .billReview, .itemEditor { scroll-margin-top: 12px; }
-.deskHeading, .entryDetails, .itemTotal, .undoEntry {
-  display:flex; align-items:center; justify-content:space-between; gap:6px;
+.itemDesk,
+.billReview,
+.itemEditor {
+  scroll-margin-top: 12px;
 }
-.deskHeading { min-height:42px; margin-bottom:8px; }
-.itemDesk h2 { margin:0; color:#102d42; }
-.deskHeading span { color:#096355; background:#e0f6ef; border-radius:20px; padding:6px 12px; font-weight:600; }
-.deskHeading button,.entryDetails button,.undoEntry button {
-  background:none; color:#07665a; border:0; padding:10px 4px; gap:4px;
+.deskHeading,
+.entryDetails,
+.itemTotal,
+.undoEntry {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
 }
-.entryDetails button:first-child { color:#b33922; }
-.entryDetails button:disabled { opacity:.5; }
-.entryDetails { flex-wrap:wrap; min-height:40px; }
-.entryDetails strong { margin-left:auto; font-size:16px; color:#075c50; }
-.itemEditor [role=alert] { color:#a33917; margin-top:8px; }
-.itemPresets,.nameUnit,.sizeEntry,.priceEntry {display:grid; gap:8px; align-items:end; margin-bottom:10px;}
-.itemDesk .deskHeading h2 svg { color: #087466; width: 22px; height: 22px; }
-.deskHeading span { display: flex; align-items: center; gap: 4px; }
-.deskHeading .deskSuccess { background: #076558; color: white; }
-.itemPresets { grid-template-columns:repeat(4,minmax(0,1fr));gap:6px; }
-.itemPresets [data-tint="coral"] { --hue:#b83620; --wash:#fff0eb; }
-.itemPresets [data-tint="purple"] { --hue:#6940be; --wash:#f2edff; }
-.itemPresets [data-tint="blue"] { --hue:#135fa0; --wash:#e7f4ff; }
-.itemPresets [data-tint="amber"] { --hue:#93500a; --wash:#fff4d7; }
+.deskHeading {
+  min-height: 42px;
+  margin-bottom: 8px;
+}
+.itemDesk h2 {
+  margin: 0;
+  color: #102d42;
+}
+.deskHeading span {
+  color: #096355;
+  background: #e0f6ef;
+  border-radius: 20px;
+  padding: 6px 12px;
+  font-weight: 600;
+}
+.deskHeading button,
+.entryDetails button,
+.undoEntry button {
+  background: none;
+  color: #07665a;
+  border: 0;
+  padding: 10px 4px;
+  gap: 4px;
+}
+.entryDetails button:first-child {
+  color: #b33922;
+}
+.entryDetails button:disabled {
+  opacity: 0.5;
+}
+.entryDetails {
+  flex-wrap: wrap;
+  min-height: 40px;
+}
+.entryDetails strong {
+  margin-left: auto;
+  font-size: 16px;
+  color: #075c50;
+}
+.itemEditor [role="alert"] {
+  color: #a33917;
+  margin-top: 8px;
+}
+.itemPresets,
+.nameUnit,
+.sizeEntry,
+.priceEntry {
+  display: grid;
+  gap: 8px;
+  align-items: end;
+  margin-bottom: 10px;
+}
+.itemDesk .deskHeading h2 svg {
+  color: #087466;
+  width: 22px;
+  height: 22px;
+}
+.deskHeading span {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.deskHeading .deskSuccess {
+  background: #076558;
+  color: white;
+}
+.itemPresets {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+}
+.itemPresets [data-tint="coral"] {
+  --hue: #b83620;
+  --wash: #fff0eb;
+}
+.itemPresets [data-tint="purple"] {
+  --hue: #6940be;
+  --wash: #f2edff;
+}
+.itemPresets [data-tint="blue"] {
+  --hue: #135fa0;
+  --wash: #e7f4ff;
+}
+.itemPresets [data-tint="amber"] {
+  --hue: #93500a;
+  --wash: #fff4d7;
+}
 .itemPresets button {
   position: relative;
   flex-direction: column;
@@ -30,39 +106,114 @@
   gap: 5px;
   border: 1px solid transparent;
   border-radius: 13px;
-  font-size: clamp(10px,3.1vw,14px);
+  font-size: clamp(10px, 3.1vw, 14px);
   color: var(--hue);
   background: var(--wash);
 }
-.itemPresets .serviceIcon { width:24px; height:24px; stroke-width:1.9; }
-.itemPresets button[aria-pressed=true] {
+.itemPresets .serviceIcon {
+  width: 24px;
+  height: 24px;
+  stroke-width: 1.9;
+}
+.itemPresets button[aria-pressed="true"] {
   border-color: var(--hue);
   box-shadow: inset 0 0 0 1px var(--hue);
 }
 .itemPresets .serviceTick {
-  position:absolute; top:4px; right:4px; width:15px; height:15px;
-  background:var(--hue); color:white; border-radius:50%; padding:2px; stroke-width:3;
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  width: 15px;
+  height: 15px;
+  background: var(--hue);
+  color: white;
+  border-radius: 50%;
+  padding: 2px;
+  stroke-width: 3;
 }
-.nameUnit {grid-template-columns:minmax(0,1fr) 34%;}
-.sizeEntry {grid-template-columns:repeat(2,minmax(0,1fr));}
-.priceEntry {grid-template-columns:22% minmax(0,1fr) 31%;}
-.itemEditor label {min-width:0;}
-.itemEditor input, .itemEditor select {
-  height:46px; min-width:0; margin-top:5px; padding:8px; font-size:16px; outline-color:#087565;
+.nameUnit {
+  grid-template-columns: minmax(0, 1fr) 34%;
 }
-.itemEditor input::placeholder {font-size:13px;}
-.itemEditor select {font-size:14px;padding:5px;}
+.sizeEntry {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.priceEntry {
+  grid-template-columns: 22% minmax(0, 1fr) 31%;
+}
+.itemEditor label {
+  min-width: 0;
+}
+.itemEditor input,
+.itemEditor select {
+  height: 46px;
+  min-width: 0;
+  margin-top: 5px;
+  padding: 8px;
+  font-size: 16px;
+  outline-color: #087565;
+}
+.itemEditor input::placeholder {
+  font-size: 13px;
+}
+.itemEditor select {
+  font-size: 14px;
+  padding: 5px;
+}
 .itemEditor .finishItem {
-  border:0; height:46px; padding:0 5px; background:#006c5c; color:white; gap:3px;
+  border: 0;
+  height: 46px;
+  padding: 0 5px;
+  background: #006c5c;
+  color: white;
+  gap: 3px;
 }
-.itemTotal {background:#102d42;color:white;padding:10px 13px;border-radius:13px;flex-wrap:wrap;margin:6px 0;}
-.itemTotal span { display:flex; align-items:center; gap:5px; color: #c3dce6; font-size: 12px; }
-.itemTotal strong { display: block; margin-top: 3px; font-size: 19px; overflow-wrap: anywhere; }
-.itemTotal button { color: #0a3a38; border: none; background: #83efd5; min-height: 44px; padding: 9px; gap: 4px; }
-.itemSearch { position: relative; margin: 12px 0 6px; }
-.itemSearch svg { position: absolute; left: 11px; top: 13px; color: #536777; }
-.itemSearch input { padding-left: 36px; min-height: 44px; }
-.itemList { max-height: min(32vh, 260px); overflow-y: auto; }
+.itemTotal {
+  background: #102d42;
+  color: white;
+  padding: 10px 13px;
+  border-radius: 13px;
+  flex-wrap: wrap;
+  margin: 6px 0;
+}
+.itemTotal span {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  color: #c3dce6;
+  font-size: 12px;
+}
+.itemTotal strong {
+  display: block;
+  margin-top: 3px;
+  font-size: 19px;
+  overflow-wrap: anywhere;
+}
+.itemTotal button {
+  color: #0a3a38;
+  border: none;
+  background: #83efd5;
+  min-height: 44px;
+  padding: 9px;
+  gap: 4px;
+}
+.itemSearch {
+  position: relative;
+  margin: 12px 0 6px;
+}
+.itemSearch svg {
+  position: absolute;
+  left: 11px;
+  top: 13px;
+  color: #536777;
+}
+.itemSearch input {
+  padding-left: 36px;
+  min-height: 44px;
+}
+.itemList {
+  max-height: min(32vh, 260px);
+  overflow-y: auto;
+}
 .itemList button {
   display: grid;
   width: 100%;
@@ -74,49 +225,130 @@
   border-bottom: 1px solid #e2eaee;
   border-radius: 0;
 }
-.itemList button[aria-pressed=true] { background: #e9f8f4; border-radius: 10px; }
-.itemList svg { width: 15px; color: #147369; }
-.itemNumber { background: #edf2f5; padding: 6px; font-size: 12px; border-radius: 7px; }
-.itemText > span, .itemText small { display: block; overflow: hidden; text-overflow: ellipsis; }
-.itemText small { margin-top: 4px; }
+.itemList button[aria-pressed="true"] {
+  background: #e9f8f4;
+  border-radius: 10px;
+}
+.itemList svg {
+  width: 15px;
+  color: #147369;
+}
+.itemNumber {
+  background: #edf2f5;
+  padding: 6px;
+  font-size: 12px;
+  border-radius: 7px;
+}
+.itemText > span,
+.itemText small {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.itemText small {
+  margin-top: 4px;
+}
 
-.returnItems { display:none; }
-@media(max-width:950px) {
-  .returnItems {display:flex;margin:0 auto 10px 0;color:#08695f;}
+.returnItems {
+  display: none;
 }
-@media(max-width:640px) {
-  .itemDesk { padding:12px; }
-  .itemTotal button {font-size:13px;}
-  .itemList {max-height:208px;}
+@media (max-width: 950px) {
+  .returnItems {
+    display: flex;
+    margin: 0 auto 10px 0;
+    color: #08695f;
+  }
 }
-@media(max-width:360px) {
-  .itemEditor .finishItem svg {width:14px;}
-  .itemPresets {gap:3px;}
-  .entryDetails button {font-size:12px;}
+@media (max-width: 640px) {
+  .itemDesk {
+    padding: 12px;
+  }
+  .itemTotal button {
+    font-size: 13px;
+  }
+  .itemList {
+    max-height: 208px;
+  }
+}
+@media (max-width: 360px) {
+  .itemEditor .finishItem svg {
+    width: 14px;
+  }
+  .itemPresets {
+    gap: 3px;
+  }
+  .entryDetails button {
+    font-size: 12px;
+  }
 }
 
-.itemTotal span svg { width: 14px; height: 14px; color: #85efd4; }
-.itemList .rowUpdated { background: #e8faf3; border-radius: 10px; }
-.itemList .rowUpdated .itemNumber { background: #08695f; color: white; }
-.itemDesk button:focus-visible { outline: 3px solid #1168aa; outline-offset: 1px; }
+.itemTotal span svg {
+  width: 14px;
+  height: 14px;
+  color: #85efd4;
+}
+.itemList .rowUpdated {
+  background: #e8faf3;
+  border-radius: 10px;
+}
+.itemList .rowUpdated .itemNumber {
+  background: #08695f;
+  color: white;
+}
+.itemDesk button:focus-visible {
+  outline: 3px solid #1168aa;
+  outline-offset: 1px;
+}
 @media (prefers-reduced-motion: no-preference) {
-  .itemDesk button { transition: transform 120ms ease, background-color 170ms, box-shadow 170ms; }
-  .itemDesk button:active { transform: scale(.97); }
-  .itemPresets button[aria-pressed=true] .serviceIcon { animation: presetPick 320ms ease-out; }
-  .itemPresets .serviceTick, .deskSuccess svg { animation: itemConfirm 260ms ease-out; }
-  .itemDesk :is(.sizeEntry,.undoEntry,.rowUpdated,.entryDetails) { animation: quickReveal 230ms ease-out; }
-  .itemDesk .finishItem:hover svg { transform: scale(1.1); }
-  .itemTotal button svg, .finishItem svg { transition: transform 160ms ease; }
-  .itemTotal button:hover svg { transform: translateX(2px); }
+  .itemDesk button {
+    transition:
+      transform 120ms ease,
+      background-color 170ms,
+      box-shadow 170ms;
+  }
+  .itemDesk button:active {
+    transform: scale(0.97);
+  }
+  .itemPresets button[aria-pressed="true"] .serviceIcon {
+    animation: presetPick 320ms ease-out;
+  }
+  .itemPresets .serviceTick,
+  .deskSuccess svg {
+    animation: itemConfirm 260ms ease-out;
+  }
+  .itemDesk :is(.sizeEntry, .undoEntry, .rowUpdated, .entryDetails) {
+    animation: quickReveal 230ms ease-out;
+  }
+  .itemDesk .finishItem:hover svg {
+    transform: scale(1.1);
+  }
+  .itemTotal button svg,
+  .finishItem svg {
+    transition: transform 160ms ease;
+  }
+  .itemTotal button:hover svg {
+    transform: translateX(2px);
+  }
   @keyframes presetPick {
-    35% { transform: translateY(-3px) rotate(-9deg); }
-    72% { transform: translateY(1px) rotate(4deg); }
+    35% {
+      transform: translateY(-3px) rotate(-9deg);
+    }
+    72% {
+      transform: translateY(1px) rotate(4deg);
+    }
   }
   @keyframes itemConfirm {
-    from { transform: scale(.5); }
-    60% { transform: scale(1.18); }
+    from {
+      transform: scale(0.5);
+    }
+    60% {
+      transform: scale(1.18);
+    }
   }
   @keyframes quickReveal {
-    from { opacity: .55; transform: translateY(-4px); }
+    from {
+      opacity: 0.55;
+      transform: translateY(-4px);
+    }
   }
 }

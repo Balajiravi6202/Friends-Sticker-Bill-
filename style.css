@@ -28,8 +28,7 @@ strong,
 .date,
 i,
 p,
-.pair,
-.quick {
+.pair {
   display: flex;
   align-items: center;
   gap: 9px;
@@ -74,7 +73,6 @@ h2 svg {
   letter-spacing: -0.8px;
 }
 .active,
-.add,
 b {
   background: #fff0eb;
   color: #ce341f;
@@ -154,48 +152,12 @@ select {
 input::placeholder {
   color: #9399a3;
 }
-.pair,
-.quick {
+.pair {
   gap: 16px;
 }
-.pair > *,
-.quick button {
+.pair > * {
   flex: 1;
   min-width: 0;
-}
-.quick {
-  gap: 10px;
-}
-.quick button {
-  flex-direction: column;
-  padding: 16px 3px;
-  font-size: 13px;
-  gap: 11px;
-}
-.quick i {
-  background: #ffede6;
-  color: #e35225;
-  width: 42px;
-  height: 42px;
-  border-radius: 13px;
-}
-.quick button:nth-child(2) i {
-  background: #eeeaff;
-  color: #7654d9;
-}
-.quick button:nth-child(3) i {
-  background: #e2f5f1;
-  color: #098871;
-}
-.quick button:last-child i {
-  background: #fff3d5;
-  color: #c67a00;
-}
-.add {
-  width: 100%;
-  margin-top: 18px;
-  border: 1px dashed #f2ab9c;
-  background: #fff9f7;
 }
 .dark {
   background: #212631;
@@ -238,8 +200,7 @@ p,
 article h2 {
   justify-content: space-between;
 }
-hr,
-.item {
+hr {
   border: none;
   border-top: 1px dashed #858b966e;
   margin: 20px 0;
@@ -280,16 +241,6 @@ hr,
 .payment .primary {
   width: 100%;
   font-size: 16px;
-}
-.fields {
-  display: grid;
-  grid-template-columns: 2fr 1.2fr 0.7fr 1fr auto;
-  align-items: end;
-  gap: 8px;
-  margin: 16px 0;
-}
-.fields button {
-  color: var(--red);
 }
 .entry {
   width: 100%;
@@ -347,37 +298,8 @@ center {
   article {
     padding: 16px;
   }
-  .quick {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-  }
-  .quick button {
-    flex-direction: row;
-    padding: 10px 3px;
-    gap: 6px;
-  }
-  .quick i {
-    width: 32px;
-    height: 32px;
-  }
-  .fields {
-    grid-template-columns: 1fr 1fr auto;
-  }
-  .fields label:first-child {
-    grid-column: span 2;
-  }
-  .fields button {
-    grid-column: 3;
-    grid-row: 1;
-  }
   .pair {
     gap: 8px;
-  }
-  .fields label:nth-child(4) {
-    grid-column: span 2;
-  }
-  .item p {
-    margin-top: 18px;
   }
   b {
     padding: 5px;

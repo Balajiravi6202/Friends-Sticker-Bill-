@@ -4,7 +4,7 @@ import { mobile, mobileHint } from "../mobile.js";
 import MobileField from "../MobileField.jsx";
 import { CustomerPanel } from "../CustomerSearch.jsx";
 import { money } from "../shared/format.js";
-import { completeItem, totals } from "../domain/billing.js";
+import { totals } from "../domain/billing.js";
 import Field from "./Field.jsx";
 import { billWithEntry } from "../domain/itemEntry.js";
 import BillItems from "./BillItems.jsx";
@@ -21,6 +21,7 @@ export default function BillForm({
 }) {
   const summary = React.useRef(null);
   const itemPanel = React.useRef(null);
+  const itemEditor = React.useRef(null);
   const bill = billWithEntry(draft);
   const amounts = totals(bill);
   function backToItems() {
@@ -29,9 +30,8 @@ export default function BillForm({
   const { sub, total, due } = amounts;
   async function save(e) {
     e.preventDefault();
-    if (!bill.items.length || (draft.entry && !completeItem(draft.entry.item))) {
+    if (!itemEditor.current.validate()) {
       backToItems();
-      itemPanel.current?.querySelector(".finishItem")?.click();
       return;
     }
     if (+draft.discount > sub || due < 0 || !Number.isFinite(total))
@@ -86,6 +86,7 @@ export default function BillForm({
           </section>
           <BillItems
             panel={itemPanel}
+            editorRef={itemEditor}
             entry={draft.entry}
             readyItems={bill.items}
             total={total}
