@@ -12,7 +12,10 @@ button.collectionLauncher {
   color: white;
   box-shadow: 0 4px 15px #062d3940;
 }
-.collectionLauncher svg { width: 26px; height: 26px; }
+.collectionLauncher svg {
+  width: 26px;
+  height: 26px;
+}
 .collectionLauncher span {
   position: absolute;
   top: -6px;
@@ -25,7 +28,9 @@ button.collectionLauncher {
   padding: 0 4px;
   font: bold 12px/19px system-ui;
 }
-body:has(.collectionSheet[open]) { overflow: hidden; }
+body:has(.collectionSheet[open]) {
+  overflow: hidden;
+}
 dialog.collectionSheet {
   margin: auto auto 0;
   width: min(560px, 100vw);
@@ -39,8 +44,13 @@ dialog.collectionSheet {
   background: #f3f7fa;
   overscroll-behavior: contain;
 }
-.collectionSheet::backdrop { background: #07192c99; backdrop-filter: blur(3px); }
-.collectionBody { padding: 0 12px max(10px, env(safe-area-inset-bottom)); }
+.collectionSheet::backdrop {
+  background: #07192c99;
+  backdrop-filter: blur(3px);
+}
+.collectionBody {
+  padding: 0 12px max(10px, env(safe-area-inset-bottom));
+}
 .collectionTitle {
   display: flex;
   align-items: center;
@@ -51,25 +61,56 @@ dialog.collectionSheet {
   padding: 12px 0;
   z-index: 1;
 }
-.collectionTitle > svg { color: #335acc; flex-shrink: 0; }
-.collectionTitle button { margin-left: auto; border-radius: 50%; padding: 10px; }
-.collectionSheet .ownerPanel { margin: 0 0 12px; }
-.collectionSheet .collections { padding: 12px; margin: 0; }
-.collectionSheet .collections small { font-size: 13px; line-height: 1.5; }
+.collectionTitle > svg {
+  color: #335acc;
+  flex-shrink: 0;
+}
+.collectionTitle button {
+  margin-left: auto;
+  border-radius: 50%;
+  padding: 10px;
+}
+.collectionSheet .ownerPanel {
+  margin: 0 0 12px;
+}
+.collectionSheet .collections {
+  padding: 12px;
+  margin: 0;
+}
+.collectionSheet .collections small {
+  font-size: 13px;
+  line-height: 1.5;
+}
 @media screen {
   .billingPage:has(+ .collectionLauncher)::after {
     height: calc(156px + env(safe-area-inset-bottom, 0px));
   }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .collectionSheet[open] { animation: slideCollections .24s ease-out; }
-  .collectionLauncher span { animation: pendingPulse 3s ease-out 3; }
+  .collectionSheet[open] {
+    animation: slideCollections 0.24s ease-out;
+  }
+  .collectionLauncher span {
+    animation: pendingPulse 3s ease-out 3;
+  }
 }
-@keyframes slideCollections { from { transform: translateY(100%); } }
+@keyframes slideCollections {
+  from {
+    transform: translateY(100%);
+  }
+}
 @keyframes pendingPulse {
-  from { box-shadow: 0 0 0 0 #bb283f66; }
-  55%, to { box-shadow: 0 0 0 9px #bb283f00; }
+  from {
+    box-shadow: 0 0 0 0 #bb283f66;
+  }
+  55%,
+  to {
+    box-shadow: 0 0 0 9px #bb283f00;
+  }
 }
 @media print {
-  button.collectionLauncher, dialog.collectionSheet { display: none; }
+  button.collectionLauncher,
+  dialog.collectionSheet {
+    display: none;
+  }
 }

@@ -17,6 +17,13 @@ import "./payments.css";
 const age = (d, t) =>
   Math.max(0, Math.round((Date.parse(t) - Date.parse(d.date)) / 86400000));
 const sum = (rows, key) => rows.reduce((s, d) => s + toPaise(d[key]), 0) / 100;
+function paymentDetail(bill, today, money) {
+  if (!bill.due) return "Total " + money(bill.total);
+  const days = age(bill, today);
+  if (days === 0) return "Billed today";
+  if (days === 1) return "Billed yesterday";
+  return days + " days since bill";
+}
 function exportLog(rows) {
   const values = [
     ["Payment date", "Invoice", "Customer", "Phone", "Method", "Amount INR"],
@@ -68,7 +75,10 @@ export function Payments({ all, open, money, today }) {
       <h1>Payments</h1>
       <OwnerGate label="Payment totals">
         <div className="bar tools">
-          <button disabled={!payments.length} onClick={() => exportLog(payments)}>
+          <button
+            disabled={!payments.length}
+            onClick={() => exportLog(payments)}
+          >
             <Download />
             Payment CSV
           </button>
@@ -147,15 +157,7 @@ export function Payments({ all, open, money, today }) {
             </span>
             <span>
               {d.due ? money(d.due) : "Paid in full"}
-              <small>
-                {d.due
-                  ? age(d, today) === 0
-                    ? "Billed today"
-                    : age(d, today) === 1
-                      ? "Billed yesterday"
-                      : age(d, today) + " days since bill"
-                  : "Total " + money(d.total)}
-              </small>
+              <small>{paymentDetail(d, today, money)}</small>
             </span>
             <ChevronRight />
           </button>
