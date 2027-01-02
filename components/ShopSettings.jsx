@@ -1,9 +1,11 @@
+import { BillingAccount } from "./Header.jsx";
 import React from "react";
 import { Save } from "lucide-react";
 import InstallApp from "../InstallApp.jsx";
 import { UpiSettings, saveReceiver } from "../Upi.jsx";
 import { put as write } from "../cloud.js";
 export default function ShopSettings({ shop, actions, onSaved }) {
+  const { encryption } = React.useContext(BillingAccount);
   return (
     <form
       onSubmit={async (e) => {
@@ -17,6 +19,7 @@ export default function ShopSettings({ shop, actions, onSaved }) {
     >
       <h1>Shop settings</h1>
       <article>
+        {encryption && <p role="status">{encryption}</p>}
         <InstallApp />
         <UpiSettings />
         {actions.settings}

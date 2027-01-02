@@ -1,5 +1,6 @@
+import { protect, readProtected } from "./dataProtection.js";
 import { paymentFields } from "./domain/qrPayments.js";
-export async function register(db, body, reply) {
+export async function register(db, body, reply, key) {
   const rows = db.db.collection("qrPayments");
   const { action, id } = body;
   if (action === "registerList") {
@@ -14,7 +15,9 @@ export async function register(db, body, reply) {
       .sort({ _id: 1 })
       .limit(500)
       .toArray();
-    return reply(200, { items });
+    return reply(200, {
+      items: items.map((item) => readProtected(key, "qrPayments", item)),
+    });
   }
   // Only the signed-in merchant can record a receipt.
   if (
@@ -45,21 +48,25 @@ export async function register(db, body, reply) {
         done: action === "registerPaid" ? now : null,
         version: 1,
       };
-      await rows.insertOne(entry);
+      await rows.insertOne(protect(key, "qrPayments", entry));
       return reply(200, { entry });
     }
     if (!Number.isSafeInteger(body.version))
       return reply(400, { error: "Missing payment version." });
+    const changes =
+      action === "registerDone"
+        ? { done: now }
+        : protect(key, "qrPayments", fields, id);
     const entry = await rows.findOneAndUpdate(
       { _id: id, version: body.version, done: null },
       {
-        $set: action === "registerDone" ? { done: now } : fields,
+        $set: changes,
         $inc: { version: 1 },
       },
       { returnDocument: "after" },
     );
     return entry
-      ? reply(200, { entry })
+      ? reply(200, { entry: readProtected(key, "qrPayments", entry) })
       : reply(409, { error: "This entry changed. Refresh before continuing." });
   } catch (e) {
     if (e.code !== 11000) throw e;

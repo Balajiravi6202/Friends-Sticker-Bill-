@@ -1,6 +1,6 @@
 {
   "framework": null,
-  "buildCommand": "npx esbuild App.jsx --bundle --minify --outfile=public/app.js && cp index.html pwa/* public/ && echo '{\"ready\":false}' > public/status.json",
+  "buildCommand": "node checkProduction.mjs && npx esbuild App.jsx --bundle --minify --outfile=public/app.js && cp index.html pwa/* public/ && echo '{\"ready\":false}' > public/status.json",
   "outputDirectory": "public",
   "rewrites": [
     {

@@ -1,3 +1,4 @@
+import { protect, readProtected } from "./dataProtection.js";
 import { phone as canonicalPhone } from "./mobile.js";
 import { createHash } from "node:crypto";
 
@@ -8,7 +9,7 @@ const conflict =
 const fail = (status, message) => {
   throw Object.assign(new Error(message), { publicStatus: status });
 };
-function documents({ bills, orders }) {
+function documents({ bills, orders }, encryptionKey) {
   if (!Array.isArray(bills) || !Array.isArray(orders))
     fail(400, "Invalid record list.");
   const writes = new Map();
@@ -42,24 +43,29 @@ function documents({ bills, orders }) {
     }
   }
   return [...writes.values()].map((doc) => ({
-    replaceOne: { filter: { _id: doc._id }, replacement: doc, upsert: true },
+    replaceOne: {
+      filter: { _id: doc._id },
+      replacement: protect(encryptionKey, "records", doc),
+      upsert: true,
+    },
   }));
 }
 
-async function commit(db, version, data, upgrade = false) {
+async function commit(db, version, data, encryptionKey, upgrade = false) {
   if (!Number.isSafeInteger(version) || version < 0 || !data)
     fail(400, "Invalid changes.");
-  const writes = documents(data);
+  const writes = documents(data, encryptionKey);
   const fields = { updated: new Date(), schema: 2 };
   for (const key of ["shop", "upiReceiver"])
     if (Object.hasOwn(data, key)) fields[key] = data[key];
+  const secured = protect(encryptionKey, "records", fields, shop._id);
   await db.client.withSession((session) =>
     session.withTransaction(async () => {
       // Claim this revision first. No reader sees a new revision without its rows.
       const result = await db.updateOne(
         { ...shop, version, schema: upgrade ? { $exists: false } : 2 },
         {
-          $set: fields,
+          $set: secured,
           $inc: { version: 1 },
           ...(upgrade ? { $unset: { data: "" } } : {}),
         },
@@ -67,14 +73,21 @@ async function commit(db, version, data, upgrade = false) {
       );
       if (result.matchedCount !== 1) fail(409, conflict);
       if (upgrade)
-        await db.insertOne({ _id: "backup:v1", data, version }, { session });
+        await db.insertOne(
+          protect(encryptionKey, "records", {
+            _id: "backup:v1",
+            data,
+            version,
+          }),
+          { session },
+        );
       if (writes.length) await db.bulkWrite(writes, { session, ordered: true });
     }),
   );
   return { version: version + 1 };
 }
 
-async function openShop(db) {
+async function openShop(db, encryptionKey) {
   let meta = await db.findOne(shop);
   if (!meta) {
     meta = await db.findOneAndUpdate(
@@ -85,7 +98,7 @@ async function openShop(db) {
   }
   if (meta.schema === undefined) {
     try {
-      await commit(db, meta.version, meta.data, true);
+      await commit(db, meta.version, meta.data, encryptionKey, true);
     } catch (e) {
       if (e.publicStatus !== 409) throw e;
     }
@@ -96,13 +109,14 @@ async function openShop(db) {
       503,
       "Upgrade paused. Original data retained. Check for duplicate record numbers.",
     );
-  return meta;
+  return readProtected(encryptionKey, "records", meta);
 }
 
-export async function records(db, req, action) {
+export async function records(db, req, action, encryptionKey) {
   if (req.headers["x-friends-format"] !== "2")
     fail(426, "Reload the website for the new storage format.");
-  if (action === "patch") return commit(db, req.body.version, req.body.data);
+  if (action === "patch")
+    return commit(db, req.body.version, req.body.data, encryptionKey);
   if (action !== "login" && req.method !== "GET")
     fail(405, "Unsupported method.");
   if (req.query?.check === "1") {
@@ -122,7 +136,7 @@ export async function records(db, req, action) {
       !/^entry:(bills:INV|orders:ORD)-\d{1,12}$/.test(after))
   )
     fail(400, "Invalid page.");
-  const meta = await openShop(db);
+  const meta = await openShop(db, encryptionKey);
   if (after && String(meta.version) !== req.query.version) fail(409, conflict);
   const data = { bills: [], orders: [] };
   if (!after)
@@ -135,7 +149,8 @@ export async function records(db, req, action) {
     .find({ _id: { $gt: after || "entry:", $lt: "entry;" } })
     .sort({ _id: 1 })
     .limit(1001);
-  for await (const doc of cursor) {
+  for await (const stored of cursor) {
+    const doc = readProtected(encryptionKey, "records", stored);
     const size = Buffer.byteLength(JSON.stringify(doc.row)) + 1;
     if (
       bytes + size > 3900000 ||

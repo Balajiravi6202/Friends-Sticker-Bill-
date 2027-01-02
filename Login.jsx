@@ -1,3 +1,4 @@
+import useEncryption from "./components/useEncryption.js";
 import SessionGuard from "./components/SessionGuard.jsx";
 import { BillingAccount } from "./components/Header.jsx";
 import { downloadBlob } from "./shared/downloads.js";
@@ -197,6 +198,7 @@ export default function Login({ children }) {
       alert("Choose a valid Friends private backup.");
     }
   }
+  const encryption = useEncryption(mode === "cloud" && !site, generation);
   if (mode === "loading") return <OpeningScreen />;
   if (mode !== "cloud" && mode !== "local")
     return (
@@ -345,6 +347,7 @@ export default function Login({ children }) {
       <BillingAccount.Provider
         key={generation}
         value={{
+          encryption,
           local: mode === "local",
           pending,
           busy,

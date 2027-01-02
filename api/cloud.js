@@ -1,3 +1,4 @@
+import { dataKey, migrateBatch } from "../dataProtection.js";
 import { ownerPin } from "../ownerPin.js";
 import { register } from "../qrRegister.js";
 import { checkout } from "../checkout.js";
@@ -39,7 +40,13 @@ export function makeHandler(getDB) {
       email = normalize(process.env.BILLING_EMAIL);
     if (!["GET", "POST"].includes(req.method))
       return reply(405, { error: "Unsupported method." });
-    if (!uri && !password && !email && !process.env.VERCEL && process.env.NODE_ENV !== "production") {
+    if (
+      !uri &&
+      !password &&
+      !email &&
+      !process.env.VERCEL &&
+      process.env.NODE_ENV !== "production"
+    ) {
       return req.method === "GET"
         ? reply(200, { mode: "local" })
         : reply(503, { error: "Cloud login is not configured." });
@@ -57,8 +64,11 @@ export function makeHandler(getDB) {
       });
     if (
       req.headers["x-friends"] !== "1" ||
-      (req.headers["sec-fetch-site"] && req.headers["sec-fetch-site"] !== "same-origin") ||
-      (process.env.VERCEL && req.headers.origin && !req.headers.origin.startsWith("https://")) ||
+      (req.headers["sec-fetch-site"] &&
+        req.headers["sec-fetch-site"] !== "same-origin") ||
+      (process.env.VERCEL &&
+        req.headers.origin &&
+        !req.headers.origin.startsWith("https://")) ||
       (req.headers.origin &&
         req.headers.origin !== "https://" + req.headers.host &&
         req.headers.origin !== "http://" + req.headers.host)
@@ -70,8 +80,10 @@ export function makeHandler(getDB) {
     try {
       const action = req.method === "POST" ? req.body?.action : "";
       if (action === "logout") res.setHeader("Set-Cookie", cookie("", 0));
-      if (action === "qrPreview" || action === "qrSubmit")
-        return await checkout(await getDB(uri), req.body, reply);
+      if (action === "qrPreview" || action === "qrSubmit") {
+        const db = await getDB(uri);
+        return await checkout(db, req.body, reply, await dataKey(db));
+      }
       if (!token && action !== "login") return reply(401, { mode: "login" });
       const db = await getDB(uri);
       const sid = "session:" + key(token || "");
@@ -80,8 +92,12 @@ export function makeHandler(getDB) {
         return reply(200, { mode: "login" });
       }
       if (action === "login") {
-        if (typeof req.body.email !== "string" || req.body.email.length > 320 ||
-            typeof req.body.password !== "string" || req.body.password.length > 4096)
+        if (
+          typeof req.body.email !== "string" ||
+          req.body.email.length > 320 ||
+          typeof req.body.password !== "string" ||
+          req.body.password.length > 4096
+        )
           return reply(401, { error: "Incorrect email or password." });
         const bucket =
           "limit:" +
@@ -137,7 +153,8 @@ export function makeHandler(getDB) {
         if (!session || !(session.idleUntil > now))
           return reply(401, { mode: "login" });
         // Background version checks and QR polling must never extend access.
-        const opening = req.method === "GET" && !req.query?.check && !req.query?.after;
+        const opening =
+          req.method === "GET" && !req.query?.check && !req.query?.after;
         if (opening || action === "activity" || action === "patch") {
           const update = await db.updateOne(
             { _id: sid, idleUntil: { $gt: new Date(now) } },
@@ -149,6 +166,9 @@ export function makeHandler(getDB) {
       }
       if (["pinStatus", "pinSetup", "pinVerify"].includes(action))
         return await ownerPin(db, req.body, password, reply);
+      const encryptionKey = await dataKey(db);
+      if (action === "encryptBatch")
+        return reply(200, await migrateBatch(db, encryptionKey));
       if (
         [
           "registerList",
@@ -158,10 +178,10 @@ export function makeHandler(getDB) {
           "registerDone",
         ].includes(action)
       )
-        return await register(db, req.body, reply);
+        return await register(db, req.body, reply, encryptionKey);
       if (["qrStart", "qrStatus", "qrClose"].includes(action))
-        return await checkout(db, req.body, reply);
-      return reply(200, await records(db, req, action));
+        return await checkout(db, req.body, reply, encryptionKey);
+      return reply(200, await records(db, req, action, encryptionKey));
     } catch (e) {
       if (e.publicStatus) return reply(e.publicStatus, { error: e.message });
       if (e.code === 8000 && /quota|space limit/i.test(e.message))
