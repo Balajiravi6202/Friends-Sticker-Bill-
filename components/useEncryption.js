@@ -1,3 +1,4 @@
+import { syncEncryption } from "../domain/encryptionSync.js";
 import { useEffect, useState } from "react";
 import { send, online } from "../cloud.js";
 
@@ -6,6 +7,7 @@ const messages = {
   pending: "Encrypting existing records. Keep this page open.",
   unconfigured:
     "Cloud field encryption is off. Check the server key in Vercel.",
+  retrying: "Encryption temporarily interrupted. Retrying automatically…",
   paused: "Encryption check paused. Refresh to retry.",
 };
 
@@ -14,25 +16,12 @@ export default function useEncryption(enabled, generation) {
   const [status, setStatus] = useState("");
   useEffect(() => {
     if (!enabled) return;
-    let stopped = false,
-      timer;
-    async function next() {
-      if (stopped || !online()) return;
-      try {
-        const { encryption } = await send({ action: "encryptBatch" });
-        if (stopped) return;
-        setStatus(messages[encryption] || messages.paused);
-        if (encryption === "pending") timer = setTimeout(next, 400);
-      } catch {
-        if (!stopped) setStatus(messages.paused);
-      }
-    }
     setStatus("Checking cloud encryption…");
-    next();
-    return () => {
-      stopped = true;
-      clearTimeout(timer);
-    };
+    return syncEncryption({
+      isSignedIn: online,
+      run: () => send({ action: "encryptBatch" }),
+      report: (state) => setStatus(messages[state] || messages.paused),
+    });
   }, [enabled, generation]);
   return enabled ? status : "";
 }
